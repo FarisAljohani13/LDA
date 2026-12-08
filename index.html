@@ -85,7 +85,7 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <!-- Brand & Overview -->
-        <div class="space-y-3 max-w-2xl">
+        <div class="space-y-3 flex-1 min-w-0 max-w-2xl text-right">
           <div class="inline-flex flex-wrap items-center gap-2 bg-indigo-800/70 border border-indigo-600/50 text-indigo-100 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full">
             <span>📊</span>
             <span class="ltr-tag font-mono text-amber-300" dir="ltr">LDA</span>
@@ -133,7 +133,7 @@
         </div>
 
         <!-- Live Learner Progress Card -->
-        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 w-full lg:w-84 shrink-0 space-y-4">
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 w-full lg:w-80 shrink-0 space-y-4">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-indigo-200">تقدّمك المحفوظ على هذا الجهاز</span>
             <span id="progressPercentBadge" class="text-xs font-extrabold bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
@@ -176,7 +176,7 @@
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-9 space-y-7">
     <!-- Study System Overview Strip -->
     <section aria-label="نظام المذاكرة والتقييم" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-start gap-3">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-start gap-3">
         <span class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center text-lg shrink-0">
           📚
         </span>
@@ -188,7 +188,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-start gap-3">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-start gap-3">
         <span class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center justify-center text-lg shrink-0">
           📝
         </span>
@@ -200,7 +200,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-start gap-3">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-start gap-3">
         <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center text-lg shrink-0">
           🛠️
         </span>
@@ -314,9 +314,14 @@
 
   <!-- ==================== FOOTER ==================== -->
   <footer class="bg-white border-t border-slate-200 py-5 px-4 sm:px-6 text-center text-xs sm:text-sm text-slate-500">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <span>منصة <strong class="text-slate-700 ltr-tag font-mono" dir="ltr">LDA</strong> • الخطة الكاملة (6 أسابيع • 30 يوم تعلم • 120 مصطلحاً)</span>
-      <span>تُحفظ درجاتك وتقدمك محلياً على جهازك بخصوصية كاملة 🔒</span>
+    <div class="max-w-6xl mx-auto space-y-2">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>منصة <strong class="text-slate-700 ltr-tag font-mono" dir="ltr">LDA</strong> • الخطة الكاملة (6 أسابيع • 30 يوم تعلم • 120 مصطلحاً)</span>
+        <span>تُحفظ درجاتك وتقدمك محلياً على جهازك بخصوصية كاملة 🔒</span>
+      </div>
+      <p class="text-[11px] sm:text-xs text-slate-400 pt-2 border-t border-slate-100">
+        مبادرة تعلم ذاتي مجانية ومستقلة، غير تابعة رسمياً لشركة Microsoft أو أي جهة تعليمية.
+      </p>
     </div>
   </footer>
 
@@ -897,9 +902,10 @@
 
     /**
      * =========================================================================
-     * 4. NATURAL FEMALE ENGLISH PRONUNCIATION (1.0x, ZERO UNDERLINES)
+     * 4. NATURAL FEMALE ENGLISH PRONUNCIATION (0.85x, ZERO UNDERLINES)
      * =========================================================================
      */
+    const FIXED_SPEECH_RATE = 0.85;
     let preferredFemaleVoice = null;
     let activeSpeakingEl = null;
     let speechSafetyTimer = null;
@@ -990,7 +996,7 @@
 
         const utterance = new SpeechSynthesisUtterance(spokenText);
         utterance.lang = 'en-US';
-        utterance.rate = 1.0;
+        utterance.rate = FIXED_SPEECH_RATE;
         utterance.pitch = 1.0;
         if (preferredFemaleVoice) utterance.voice = preferredFemaleVoice;
 
@@ -999,7 +1005,7 @@
           el.classList.add('en-speaking');
         }
 
-        const estMs = Math.max(2200, spokenText.length * 100 + 1200);
+        const estMs = Math.max(2500, Math.ceil(spokenText.length * 120) + 1400);
         showToast(`🔊 ${rawText}`, estMs);
 
         const cleanup = () => {
