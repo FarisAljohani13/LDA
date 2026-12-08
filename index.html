@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة LDA — الفهرس الشامل للخطة الدراسية (6 أسابيع • 30 يوماً)</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts: Cairo (Arabic) & Inter (English / Terms) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+            mono: ['Inter', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.24s ease-out forwards;
+    }
+
+    .ltr-tag {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /* Clickable English terms: clean text with ZERO underlines */
+    .en-speakable {
+      direction: ltr;
+      unicode-bidi: isolate;
+      cursor: pointer;
+      text-decoration: none !important;
+      border-bottom: none !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes subtleSpeakPulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.6;
+      }
+    }
+    .en-speaking {
+      animation: subtleSpeakPulse 0.85s ease-in-out infinite;
+    }
+
+    .app-toast {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .app-toast-hidden {
+      opacity: 0;
+      transform: translate(-50%, 14px);
+      pointer-events: none;
+    }
+    .app-toast-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-600 selection:text-white min-h-screen flex flex-col overflow-x-hidden">
+  <!-- ==================== HERO HEADER & LIVE PROGRESS DASHBOARD ==================== -->
+  <header class="bg-gradient-to-l from-indigo-950 via-indigo-900 to-slate-900 text-white shadow-lg border-b border-indigo-800/60">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <!-- Brand & Overview -->
+        <div class="space-y-3 max-w-2xl">
+          <div class="inline-flex flex-wrap items-center gap-2 bg-indigo-800/70 border border-indigo-600/50 text-indigo-100 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full">
+            <span>📊</span>
+            <span class="ltr-tag font-mono text-amber-300" dir="ltr">LDA</span>
+            <span class="opacity-50">•</span>
+            <span>الخطة الكاملة: 6 أسابيع • 30 يوم تعلم • 120 مصطلحاً</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-snug">
+            الفهرس الشامل لتعلم تحليل البيانات وذكاء الأعمال 🚀
+          </h1>
+
+          <p class="text-indigo-200 text-sm sm:text-base leading-relaxed">
+            مسار متدرّج من الأسهل إلى الأصعب: <span class="text-white font-bold">4 مصطلحات يومياً</span> مع نطق إنجليزي فوري، واختبار يومي بقاعدة <span class="ltr-tag font-mono text-amber-300" dir="ltr">60/40</span> وسجل أخطاء تلقائي، وتقييم نظري وتطبيق عملي بنهاية كل أسبوع وصولاً للمشروع الختامي وشهادة <span class="ltr-tag font-mono text-amber-300" dir="ltr">PL-300</span>.
+          </p>
+
+          <!-- Primary Quick Actions -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <a
+              id="latestLessonBtn"
+              href="Day2.html"
+              class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm px-5 py-2.5 rounded-xl transition shadow-md cursor-pointer"
+            >
+              <span>⚡</span>
+              <span id="latestLessonBtnText">انتقل لأحدث درس متاح (اليوم 2)</span>
+              <span>⬅️</span>
+            </a>
+
+            <button
+              type="button"
+              onclick="copyProgressForComments()"
+              class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-sm px-4 py-2.5 rounded-xl transition cursor-pointer"
+            >
+              <span>📋</span>
+              <span>نسخ تقدّمي للتعليقات</span>
+            </button>
+
+            <a
+              href="#roadmap-footer-section"
+              class="inline-flex items-center gap-1.5 bg-indigo-800/70 hover:bg-indigo-700/80 text-indigo-100 border border-indigo-600/50 font-bold text-sm px-4 py-2.5 rounded-xl transition"
+            >
+              <span>🏆</span>
+              <span>الشهادات والمرحلة الختامية</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Live Learner Progress Card -->
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 w-full lg:w-84 shrink-0 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-indigo-200">تقدّمك المحفوظ على هذا الجهاز</span>
+            <span id="progressPercentBadge" class="text-xs font-extrabold bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
+              0%
+            </span>
+          </div>
+
+          <div class="w-full h-2.5 bg-slate-950/50 rounded-full overflow-hidden border border-white/10">
+            <div
+              id="overallProgressBar"
+              class="h-full bg-gradient-to-l from-emerald-400 to-amber-300 rounded-full transition-all duration-500"
+              style="width: 0%"
+            ></div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 text-center pt-1">
+            <div class="bg-slate-950/30 rounded-xl p-2 border border-white/10">
+              <div class="text-[10px] text-indigo-200">الخطة</div>
+              <div class="text-sm sm:text-base font-extrabold text-white">30</div>
+            </div>
+            <div class="bg-slate-950/30 rounded-xl p-2 border border-white/10">
+              <div class="text-[10px] text-indigo-200">المتاحة</div>
+              <div id="statAvailable" class="text-sm sm:text-base font-extrabold text-sky-300">2</div>
+            </div>
+            <div class="bg-slate-950/30 rounded-xl p-2 border border-white/10">
+              <div class="text-[10px] text-indigo-200">أنهيت</div>
+              <div id="statCompleted" class="text-sm sm:text-base font-extrabold text-emerald-300">0</div>
+            </div>
+            <div class="bg-slate-950/30 rounded-xl p-2 border border-white/10">
+              <div class="text-[10px] text-indigo-200">نقاطك</div>
+              <div id="statTotalScore" class="text-sm sm:text-base font-extrabold text-amber-300">0/20</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-9 space-y-7">
+    <!-- Study System Overview Strip -->
+    <section aria-label="نظام المذاكرة والتقييم" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-start gap-3">
+        <span class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center text-lg shrink-0">
+          📚
+        </span>
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900">الأيام 1 إلى 5 أسبوعياً</h2>
+          <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+            4 مصطلحات يومياً مع النطق الإنجليزي ومعادلة تطبيقية واختبار يومي من 10 أسئلة بقاعدة 60/40.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-start gap-3">
+        <span class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center justify-center text-lg shrink-0">
+          📝
+        </span>
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900">اليوم 6: تقييم نظري شامل</h2>
+          <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+            اختبار أسبوعي من 30 سؤالاً (10 صح وخطأ، 15 اختيار من متعدد، 5 مقالي مبسط) لتثبيت الأسبوع.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-start gap-3">
+        <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center text-lg shrink-0">
+          🛠️
+        </span>
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900">اليوم 7: تطبيق عملي شامل</h2>
+          <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+            تطبيق حقيقي على ملف بيانات بأداة الأسبوع (Excel، Power Query، Power BI، DAX، SQL، Python).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Week Filter Bar -->
+    <section aria-label="البحث والتصفية" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div id="filterButtons" class="flex flex-wrap gap-2"></div>
+
+        <div class="relative w-full lg:w-72 shrink-0">
+          <input
+            id="searchInput"
+            type="search"
+            oninput="handleSearch(this.value)"
+            placeholder="ابحث باليوم أو المصطلح (DAX, SQL, RLS)..."
+            aria-label="ابحث في الدروس والمصطلحات"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm py-2.5 pr-10 pl-3.5 transition"
+          />
+          <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-sm">
+            🔍
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complete 6-Week Directory Container -->
+    <section id="directoryContainer" class="space-y-9"></section>
+
+    <!-- ==================== FINAL CAPSTONE & CERTIFICATIONS ROADMAP ==================== -->
+    <section id="roadmap-footer-section" class="space-y-5 pt-4 border-t border-slate-200">
+      <!-- Capstone Card -->
+      <div class="bg-gradient-to-l from-indigo-950 via-slate-900 to-indigo-950 text-white rounded-2xl p-6 sm:p-7 shadow-md border border-indigo-800/70 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="space-y-2 max-w-2xl">
+          <div class="inline-flex items-center gap-2 text-xs font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full">
+            <span>🎓</span>
+            <span>المرحلة الختامية (بعد إتمام الـ 30 يوماً)</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold">
+            المشروع الختامي (Portfolio) ومحاكاة اختبار <span class="ltr-tag font-mono text-amber-300" dir="ltr">PL-300</span>
+          </h2>
+          <p class="text-indigo-200 text-sm leading-relaxed">
+            بناء مشروع تحليل بيانات وذكاء أعمال متكامل جاهز للعرض في ملف أعمالك الشخصي، متبوعاً بجلسة محاكاة لأسئلة دراسات الحالة (<span class="ltr-tag font-mono text-white" dir="ltr">Case Studies</span>) لاختبار <span class="ltr-tag font-mono text-white" dir="ltr">Microsoft PL-300</span>.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="showToast('🎓 تُفتح المرحلة الختامية (Capstone.html) بعد إكمال الأسابيع الستة!')"
+          class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-extrabold text-sm transition cursor-pointer shrink-0"
+        >
+          🔒 قريباً بعد الأسبوع 6
+        </button>
+      </div>
+
+      <!-- Certifications Roadmap (4 Stages) -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+            <span>🏆</span>
+            <span>خارطة الشهادات المهنية المستهدفة (من التأسيس إلى الاحتراف)</span>
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            المسار المهني المتدرّج المرتبط مباشرةً بما تتعلمه خلال الـ 6 أسابيع.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-sm">
+          <div class="rounded-xl p-4 bg-sky-50/70 border border-sky-200 space-y-1.5">
+            <div class="text-xs font-extrabold text-sky-800">المرحلة 1 • التأسيس</div>
+            <div class="font-extrabold text-slate-900 ltr-tag font-mono text-xs sm:text-sm" dir="ltr">MOS Excel &amp; Azure DP-900</div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              تطبيق عملي 100% في Excel وتأسيس سحابي لقواعد البيانات وتحليلها.
+            </p>
+          </div>
+
+          <div class="rounded-xl p-4 bg-amber-50/80 border border-amber-300 space-y-1.5">
+            <div class="text-xs font-extrabold text-amber-900">المرحلة 2 • الشهادة الذهبية ⭐</div>
+            <div class="font-extrabold text-slate-900 ltr-tag font-mono text-xs sm:text-sm" dir="ltr">Microsoft PL-300</div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              محلل بيانات Power BI (تجهيز البيانات، النمذجة، DAX، اللوحات، والأمان) ومدعومة من «هدف».
+            </p>
+          </div>
+
+          <div class="rounded-xl p-4 bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+            <div class="text-xs font-extrabold text-indigo-800">المرحلة 3 • توسيع وحوكمة</div>
+            <div class="font-extrabold text-slate-900 ltr-tag font-mono text-xs sm:text-sm" dir="ltr">CompTIA Data+</div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              شهادة محايدة تركز على الإحصاء التطبيقي، التنظيف، جودة وحوكمة البيانات.
+            </p>
+          </div>
+
+          <div class="rounded-xl p-4 bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+            <div class="text-xs font-extrabold text-emerald-800">المرحلة 4 • نقلة المستقبل</div>
+            <div class="font-extrabold text-slate-900 ltr-tag font-mono text-xs sm:text-sm" dir="ltr">Microsoft Fabric DP-600</div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              هندسة التحليلات وإدارة مستودعات وبحيرات البيانات الضخمة عبر Fabric.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 sm:px-6 text-center text-xs sm:text-sm text-slate-500">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>منصة <strong class="text-slate-700 ltr-tag font-mono" dir="ltr">LDA</strong> • الخطة الكاملة (6 أسابيع • 30 يوم تعلم • 120 مصطلحاً)</span>
+      <span>تُحفظ درجاتك وتقدمك محلياً على جهازك بخصوصية كاملة 🔒</span>
+    </div>
+  </footer>
+
+  <!-- ==================== FLOATING TOAST (NO ALERT()) ==================== -->
+  <div
+    id="appToast"
+    role="status"
+    aria-live="polite"
+    class="app-toast app-toast-hidden fixed bottom-5 left-1/2 z-50 max-w-[92vw] bg-slate-900/95 text-white border border-indigo-400/40 shadow-2xl rounded-full px-4 py-2.5 flex items-center gap-2 text-xs sm:text-sm font-bold backdrop-blur-md"
+  >
+    <span id="appToastText" class="truncate max-w-[80vw] sm:max-w-md"></span>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. COMPLETE 6-WEEK CURRICULUM (30 LEARNING DAYS = 120 TERMS)
+     *    - Exact match to the approved study plan ("تعلم تحليل البيانات")
+     *    - Naming convention: Day1.html, Day2.html, ..., Day30.html
+     *    - Weekly assessments: Week1_Exam.html & Week1_Lab.html ... Week6
+     *    - To publish any new day: upload DayX.html and flip status to 'available'
+     * =========================================================================
+     */
+    const WEEKS_META = {
+      1: {
+        title: 'الأسبوع 1: التأسيس، أنواع البيانات، جودتها، والإحصاء الوصفي',
+        subtitle: 'الأيام 1–5 • التطبيق العملي المعتمد: Excel الأساسي',
+        tool: 'Excel الأساسي',
+        badgeClass: 'bg-sky-100 text-sky-900 border-sky-200',
+        accentBorder: 'border-t-sky-500',
+        emoji: '📘',
+        examFile: 'Week1_Exam.html',
+        examStatus: 'coming_soon',
+        examTitle: 'اختبار نظري شامل للأسبوع الأول (30 سؤالاً)',
+        labFile: 'Week1_Lab.html',
+        labStatus: 'coming_soon',
+        labTitle: 'تطبيق عملي شامل في Excel (الإحصاء الوصفي وفحص الجودة)',
+      },
+      2: {
+        title: 'الأسبوع 2: دوال Excel المتقدمة، الجداول المحورية، Power Query، و EDA',
+        subtitle: 'الأيام 6–10 • التطبيق العملي المعتمد: Excel و Power Query',
+        tool: 'Excel & Power Query',
+        badgeClass: 'bg-teal-100 text-teal-900 border-teal-200',
+        accentBorder: 'border-t-teal-500',
+        emoji: '📊',
+        examFile: 'Week2_Exam.html',
+        examStatus: 'coming_soon',
+        examTitle: 'اختبار نظري شامل للأسبوع الثاني (30 سؤالاً)',
+        labFile: 'Week2_Lab.html',
+        labStatus: 'coming_soon',
+        labTitle: 'تطبيق عملي شامل في Excel و Power Query',
+      },
+      3: {
+        title: 'الأسبوع 3: نمذجة البيانات (Star Schema)، العلاقات، وأوضاع التخزين',
+        subtitle: 'الأيام 11–15 • التطبيق العملي المعتمد: Power BI Model View',
+        tool: 'Power BI Model View',
+        badgeClass: 'bg-indigo-100 text-indigo-900 border-indigo-200',
+        accentBorder: 'border-t-indigo-600',
+        emoji: '🧩',
+        examFile: 'Week3_Exam.html',
+        examStatus: 'coming_soon',
+        examTitle: 'اختبار نظري شامل للأسبوع الثالث (30 سؤالاً)',
+        labFile: 'Week3_Lab.html',
+        labStatus: 'coming_soon',
+        labTitle: 'تطبيق عملي شامل في Power BI (Model View)',
+      },
+      4: {
+        title: 'الأسبوع 4: معادلات DAX المتقدمة، ذكاء الوقت، تحليل التباين، و RFM',
+        subtitle: 'الأيام 16–20 • التطبيق العملي المعتمد: Power BI DAX',
+        tool: 'Power BI DAX',
+        badgeClass: 'bg-violet-100 text-violet-900 border-violet-200',
+        accentBorder: 'border-t-violet-600',
+        emoji: '⚡',
+        examFile: 'Week4_Exam.html',
+        examStatus: 'coming_soon',
+        examTitle: 'اختبار نظري شامل للأسبوع الرابع (30 سؤالاً)',
+        labFile: 'Week4_Lab.html',
+        labStatus: 'coming_soon',
+        labTitle: 'تطبيق عملي شامل في Power BI (معادلات DAX)',
+      },
+      5: {
+        title: 'الأسبوع 5: التصور البصري، السرد القصصي، النشر، أمان RLS و Copilot',
+        subtitle: 'الأيام 21–25 • التطبيق العملي المعتمد: Power BI Report View & Dashboard',
+        tool: 'Power BI Service & Reports',
+        badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
+        accentBorder: 'border-t-amber-500',
+        emoji: '🎨',
+        examFile: 'Week5_Exam.html',
+        examStatus: 'coming_soon',
+        examTitle: 'اختبار نظري شامل للأسبوع الخامس (30 سؤالاً)',
+        labFile: 'Week5_Lab.html',
+        labStatus: 'coming_soon',
+        labTitle: 'تطبيق عملي شامل في Power BI (Report View & Dashboard)',
+      },
+      6: {
+        title: 'الأسبوع 6: قواعد البيانات و SQL، بايثون (Pandas/NumPy)، تعلم الآلة، والأخلاقيات',
+        subtitle: 'الأيام 26–30 • التطبيق العملي المعتمد: SQL و Python',
+        tool: 'SQL & Python',
+        badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+        accentBorder: 'border-t-emerald-600',
+        emoji: '🐍',
+        examFile: 'Week6_Exam.html',
+        examStatus: 'coming_soon',
+        examTitle: 'اختبار نظري شامل للأسبوع السادس (30 سؤالاً)',
+        labFile: 'Week6_Lab.html',
+        labStatus: 'coming_soon',
+        labTitle: 'تطبيق عملي شامل في SQL و Python',
+      },
+    };
+
+    const LESSONS = [
+      // ==================== WEEK 1 (DAYS 1–5) ====================
+      {
+        day: 1,
+        week: 1,
+        file: 'Day1.html',
+        status: 'available',
+        title: 'التأسيس في تحليل البيانات وذكاء الأعمال',
+        summary: 'التمييز بين البيانات الخام والمعلومات والرؤية التحليلية، واستكشاف دورة حياة البيانات المرنة (7 مراحل).',
+        terms: ['Data', 'Information', 'Insight', 'Data Lifecycle'],
+        storageKeys: ['da_bi_day1_v3', 'da_bi_w1_d1_quiz_default_v1'],
+        correctAnswers: { q1: 1, q2: 1, q3: 2, q4: 1, q5: 1, q6: 0, q7: 0, q8: 0, q9: 1, q10: 1 },
+        totalQuestions: 10,
+      },
+      {
+        day: 2,
+        week: 1,
+        file: 'Day2.html',
+        status: 'available',
+        title: 'أنواع البيانات وهياكلها',
+        summary: 'الفرق بين البيانات الكمية والنوعية، والبيانات المنظمة وشبه المنظمة (JSON) وغير المنظمة.',
+        terms: ['Quantitative Data', 'Qualitative Data', 'Structured Data', 'Unstructured & Semi-structured Data'],
+        storageKeys: ['da_bi_day2_v2', 'da_bi_day2_v1'],
+        correctAnswers: { q1: 2, q2: 1, q3: 1, q4: 1, q5: 0, q6: 0, q7: 0, q8: 2, q9: 0, q10: 1 },
+        totalQuestions: 10,
+      },
+      {
+        day: 3,
+        week: 1,
+        file: 'Day3.html',
+        status: 'coming_soon',
+        title: 'جودة البيانات',
+        summary: 'أبعاد جودة البيانات الأساسية لضمان موثوقية التقارير قبل التحليل والنمذجة.',
+        terms: ['Accuracy', 'Completeness', 'Consistency', 'Validity & Uniqueness'],
+        storageKeys: ['da_bi_day3_v1', 'da_bi_day3_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 4,
+        week: 1,
+        file: 'Day4.html',
+        status: 'coming_soon',
+        title: 'الإحصاء الوصفي',
+        summary: 'مقاييس النزعة المركزية وتشتت البيانات لاختيار المقياس الأدق عند وجود قيم متطرفة.',
+        terms: ['Mean', 'Median', 'Mode', 'Standard Deviation'],
+        storageKeys: ['da_bi_day4_v1', 'da_bi_day4_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 5,
+        week: 1,
+        file: 'Day5.html',
+        status: 'coming_soon',
+        title: 'التوزيعات والشواذ',
+        summary: 'تقسيم البيانات بالربيعيات وقراءة ملخص الأرقام الخمسة وكشف القيم الشاذة وتوزيع البيانات.',
+        terms: ['Quartiles', 'Five-Number Summary', 'Distribution', 'Outliers'],
+        storageKeys: ['da_bi_day5_v1', 'da_bi_day5_v2'],
+        totalQuestions: 10,
+      },
+
+      // ==================== WEEK 2 (DAYS 6–10) ====================
+      {
+        day: 6,
+        week: 2,
+        file: 'Day6.html',
+        status: 'coming_soon',
+        title: 'دوال Excel المتقدمة',
+        summary: 'تثبيت مراجع الخلايا وكتابة الدوال الشرطية ومعالجة الأخطاء ودالة البحث الحديثة XLOOKUP.',
+        terms: ['Relative & Absolute Reference', 'IF & IFERROR', 'SUMIFS & COUNTIFS', 'XLOOKUP'],
+        storageKeys: ['da_bi_day6_v1', 'da_bi_day6_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 7,
+        week: 2,
+        file: 'Day7.html',
+        status: 'coming_soon',
+        title: 'التلخيص والتنظيف في Excel',
+        summary: 'بناء الجداول المحورية بالركائز الخمس والتصفية التفاعلية ومعالجة القيم المفقودة وفحص الأعمدة.',
+        terms: ['Pivot Table (5 Pillars)', 'Slicer & Timeline', 'Data Cleaning & Imputation', 'Data Profiling'],
+        storageKeys: ['da_bi_day7_v1', 'da_bi_day7_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 8,
+        week: 2,
+        file: 'Day8.html',
+        status: 'coming_soon',
+        title: 'أساسيات Power Query',
+        summary: 'مفهوم ETL/ELT، أتمتة التنظيف بلغة M، ضبط أنواع البيانات، وحذف التكرارات ومعالجة القيم الفارغة.',
+        terms: ['ETL / ELT', 'Power Query (M)', 'Data Types & Formats', 'Remove Duplicates & Null Handling'],
+        storageKeys: ['da_bi_day8_v1', 'da_bi_day8_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 9,
+        week: 2,
+        file: 'Day9.html',
+        status: 'coming_soon',
+        title: 'التحويل والدمج في Power Query',
+        summary: 'دمج الجداول أفقياً ورأسياً، وإلغاء تحويل الأعمدة إلى صفوف، ودمج ملفات مجلد كامل تلقائياً.',
+        terms: ['Merge Queries (Joins)', 'Append Queries', 'Unpivot & Transpose', 'Folder Connector'],
+        storageKeys: ['da_bi_day9_v1', 'da_bi_day9_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 10,
+        week: 2,
+        file: 'Day10.html',
+        status: 'coming_soon',
+        title: 'الاستكشاف المتقدم (EDA)',
+        summary: 'تحسين أداء الاستعلامات، التحليل الاستكشافي، الفرق بين الارتباط والاقتران، وشجرة التفكيك.',
+        terms: ['Query Folding', 'EDA (Univariate/Bivariate/Multivariate)', 'Correlation vs. Association', 'Decomposition Tree'],
+        storageKeys: ['da_bi_day10_v1', 'da_bi_day10_v2'],
+        totalQuestions: 10,
+      },
+
+      // ==================== WEEK 3 (DAYS 11–15) ====================
+      {
+        day: 11,
+        week: 3,
+        file: 'Day11.html',
+        status: 'coming_soon',
+        title: 'مكونات نموذج البيانات',
+        summary: 'بناء النموذج الدلالي والتمييز الدقيق بين جدول الحقائق وجدول الأبعاد ومستوى تفصيل البيانات.',
+        terms: ['Semantic Model', 'Fact Table', 'Dimension Table', 'Data Granularity'],
+        storageKeys: ['da_bi_day11_v1', 'da_bi_day11_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 12,
+        week: 3,
+        file: 'Day12.html',
+        status: 'coming_soon',
+        title: 'هياكل النمذجة والمفاتيح',
+        summary: 'تصميم مخطط النجمة ومقارنته بندفة الثلج وضبط المفتاح الأساسي والمفتاح الأجنبي.',
+        terms: ['Star Schema', 'Snowflake Schema', 'Primary Key', 'Foreign Key'],
+        storageKeys: ['da_bi_day12_v1', 'da_bi_day12_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 13,
+        week: 3,
+        file: 'Day13.html',
+        status: 'coming_soon',
+        title: 'العلاقات والفلترة',
+        summary: 'فهم التعددية (1:*) والعلاقات النشطة وغير النشطة واتجاه التصفية وأبعاد الأدوار المتعددة.',
+        terms: ['Cardinality', 'Active vs. Inactive Relationship', 'Filter Direction', 'Role-Playing Dimensions'],
+        storageKeys: ['da_bi_day13_v1', 'da_bi_day13_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 14,
+        week: 3,
+        file: 'Day14.html',
+        status: 'coming_soon',
+        title: 'الزمن والأداء في النموذج',
+        summary: 'إعداد جدول التاريخ القياسي والتسلسلات الهرمية والتجميع الفئوي ومحرك الضغط VertiPaq.',
+        terms: ['Date Table (Mark as Date Table)', 'Hierarchies', 'Data Binning vs. Grouping', 'VertiPaq Engine'],
+        storageKeys: ['da_bi_day14_v1', 'da_bi_day14_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 15,
+        week: 3,
+        file: 'Day15.html',
+        status: 'coming_soon',
+        title: 'أوضاع التخزين الحديثة',
+        summary: 'المقارنة العملية بين وضع الاستيراد والاستعلام المباشر والوضع المزدوج ووضع DirectLake الحديث.',
+        terms: ['Import Mode', 'DirectQuery', 'Dual Mode (Composite Model)', 'DirectLake'],
+        storageKeys: ['da_bi_day15_v1', 'da_bi_day15_v2'],
+        totalQuestions: 10,
+      },
+
+      // ==================== WEEK 4 (DAYS 16–20) ====================
+      {
+        day: 16,
+        week: 4,
+        file: 'Day16.html',
+        status: 'coming_soon',
+        title: 'أساسيات لغة DAX',
+        summary: 'الفرق بين المقاييس الضمنية والصريحة والأعمدة والجداول المحسوبة والتجميعات الآمنة مثل DIVIDE.',
+        terms: ['Implicit vs. Explicit Measures', 'Calculated Column', 'Calculated Table', 'DAX Aggregations (SUM/DIVIDE)'],
+        storageKeys: ['da_bi_day16_v1', 'da_bi_day16_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 17,
+        week: 4,
+        file: 'Day17.html',
+        status: 'coming_soon',
+        title: 'سياقات التقييم في DAX',
+        summary: 'إتقان سياق الصف وسياق التصفية ودوال التكرار (SUMX) وتحويل السياق لفهم عمل المعادلات.',
+        terms: ['Row Context', 'Filter Context', 'Iterator Functions (SUMX)', 'Context Transition'],
+        storageKeys: ['da_bi_day17_v1', 'da_bi_day17_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 18,
+        week: 4,
+        file: 'Day18.html',
+        status: 'coming_soon',
+        title: 'تعديل الفلاتر بدالة CALCULATE',
+        summary: 'التحكم الكامل في سياق التصفية باستخدام CALCULATE مع FILTER وALL وREMOVEFILTERS.',
+        terms: ['CALCULATE', 'FILTER', 'ALL', 'REMOVEFILTERS'],
+        storageKeys: ['da_bi_day18_v1', 'da_bi_day18_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 19,
+        week: 4,
+        file: 'Day19.html',
+        status: 'coming_soon',
+        title: 'ذكاء الوقت (Time Intelligence)',
+        summary: 'حساب المجاميع التراكمية السنوية ومقارنة الفترات بالعام السابق والإزاحات الزمنية المرنة.',
+        terms: ['Time Intelligence', 'TOTALYTD', 'SAMEPERIODLASTYEAR', 'DATEADD'],
+        storageKeys: ['da_bi_day19_v1', 'da_bi_day19_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 20,
+        week: 4,
+        file: 'Day20.html',
+        status: 'coming_soon',
+        title: 'تطبيقات DAX المتقدمة وتحسين الأداء',
+        summary: 'تنشيط العلاقات غير النشطة، تحليل التباين وتقسيم العملاء RFM، وقياس سرعة التقرير.',
+        terms: ['USERELATIONSHIP', 'Variance Analysis', 'RFM Analysis', 'Performance Analyzer'],
+        storageKeys: ['da_bi_day20_v1', 'da_bi_day20_v2'],
+        totalQuestions: 10,
+      },
+
+      // ==================== WEEK 5 (DAYS 21–25) ====================
+      {
+        day: 21,
+        week: 5,
+        file: 'Day21.html',
+        status: 'coming_soon',
+        title: 'أسس تصميم لوحات المعلومات',
+        summary: 'الفرق بين اللوحة والتقرير، أنواع اللوحات، مؤشرات الأداء المرجعية، ونمط قراءة العين.',
+        terms: ['Dashboard vs. Report', 'Dashboard Types', 'KPI & Benchmark', 'Reading Gravity (F/Z Pattern)'],
+        storageKeys: ['da_bi_day21_v1', 'da_bi_day21_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 22,
+        week: 5,
+        file: 'Day22.html',
+        status: 'coming_soon',
+        title: 'المرئيات والتفاعل البصري',
+        summary: 'اختيار الرسوم البيانية وتنسيق الألوان والتنسيق الشرطي والتعمق والانتقال التفصيلي.',
+        terms: ['Charts (Bar/Line/Scatter/Box Plot)', 'Color Palettes', 'Conditional Formatting', 'Drill-down & Drill-through'],
+        storageKeys: ['da_bi_day22_v1', 'da_bi_day22_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 23,
+        week: 5,
+        file: 'Day23.html',
+        status: 'coming_soon',
+        title: 'سرد القصص والذكاء الاصطناعي',
+        summary: 'تقديم التقارير بأسلوب قصصي مقنع، الإشارات المرجعية، مرئيات الذكاء الاصطناعي، وCopilot.',
+        terms: ['Data Storytelling', 'Tooltips & Bookmarks', 'AI Visuals (Key Influencers)', 'Copilot in Power BI'],
+        storageKeys: ['da_bi_day23_v1', 'da_bi_day23_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 24,
+        week: 5,
+        file: 'Day24.html',
+        status: 'coming_soon',
+        title: 'النشر والتحديث في Power BI Service',
+        summary: 'إدارة مساحات العمل والأدوار والتطبيقات وجدولة التحديث التلقائي والتدريجي.',
+        terms: ['Power BI Service & Workspaces', 'Workspace Roles', 'Workspace Apps', 'Scheduled & Incremental Refresh'],
+        storageKeys: ['da_bi_day24_v1', 'da_bi_day24_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 25,
+        week: 5,
+        file: 'Day25.html',
+        status: 'coming_soon',
+        title: 'الأمان والحوكمة والتراخيص',
+        summary: 'تقييد الوصول على مستوى الصفوف (RLS)، البوابات، تصنيفات الحساسية، ونماذج التراخيص والسعة.',
+        terms: ['Row-Level Security (RLS)', 'Power BI Gateway', 'Sensitivity Labels', 'Licensing & Capacity'],
+        storageKeys: ['da_bi_day25_v1', 'da_bi_day25_v2'],
+        totalQuestions: 10,
+      },
+
+      // ==================== WEEK 6 (DAYS 26–30) ====================
+      {
+        day: 26,
+        week: 6,
+        file: 'Day26.html',
+        status: 'coming_soon',
+        title: 'قواعد البيانات ولغة SQL',
+        summary: 'قواعد البيانات العلائقية وكتابة استعلامات الاستخراج والفلترة والتجميع والربط بين الجداول.',
+        terms: ['Relational DB & DBMS', 'SQL (SELECT/WHERE/DISTINCT)', 'GROUP BY & HAVING', 'SQL JOINs'],
+        storageKeys: ['da_bi_day26_v1', 'da_bi_day26_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 27,
+        week: 6,
+        file: 'Day27.html',
+        status: 'coming_soon',
+        title: 'معماريات البيانات الحديثة و Window Functions',
+        summary: 'قواعد NoSQL، الفرق بين مستودع وبحيرة البيانات، سحب API & JSON، ودوال النوافذ في SQL.',
+        terms: ['NoSQL Databases', 'Data Warehouse vs. Data Lake', 'API & JSON', 'Window Functions'],
+        storageKeys: ['da_bi_day27_v1', 'da_bi_day27_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 28,
+        week: 6,
+        file: 'Day28.html',
+        status: 'coming_soon',
+        title: 'البرمجة التحليلية (Python & R)',
+        summary: 'بيئة Jupyter Notebook والتعامل مع الجداول عبر Pandas والمصفوفات في NumPy ونبذة عن لغة R.',
+        terms: ['Python & Jupyter Notebook', 'Pandas (DataFrame)', 'NumPy', 'R Language'],
+        storageKeys: ['da_bi_day28_v1', 'da_bi_day28_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 29,
+        week: 6,
+        file: 'Day29.html',
+        status: 'coming_soon',
+        title: 'مقدمة في تعلم الآلة (Machine Learning)',
+        summary: 'الفرق بين التعلم الخاضع وغير الخاضع للإشراف، وتقييم النماذج وتجنّب فرط التخصيص (Overfitting).',
+        terms: ['Machine Learning', 'Supervised Learning (Classification/Regression)', 'Unsupervised Learning (Clustering)', 'Model Evaluation & Overfitting'],
+        storageKeys: ['da_bi_day29_v1', 'da_bi_day29_v2'],
+        totalQuestions: 10,
+      },
+      {
+        day: 30,
+        week: 6,
+        file: 'Day30.html',
+        status: 'coming_soon',
+        title: 'أخلاقيات وأمن البيانات',
+        summary: 'مبادئ الأخلاقيات المهنية، حماية الخصوصية، كشف تحيّز البيانات والنماذج، وأمن المعلومات.',
+        terms: ['Data Ethics', 'Data Privacy', 'Data & Model Bias', 'Information Security'],
+        storageKeys: ['da_bi_day30_v1', 'da_bi_day30_v2'],
+        totalQuestions: 10,
+      },
+    ];
+
+    /**
+     * =========================================================================
+     * 2. STATE & LOCALSTORAGE PROGRESS SYNC
+     * =========================================================================
+     */
+    let currentFilter = 'all';
+    let currentQuery = '';
+
+    function getLessonProgress(lesson) {
+      const keys = lesson.storageKeys || [];
+      for (let i = 0; i < keys.length; i++) {
+        try {
+          const raw = localStorage.getItem(keys[i]);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          const answers = parsed && typeof parsed.answers === 'object' ? parsed.answers : {};
+          const errorLog = parsed && typeof parsed.errorLog === 'object' ? parsed.errorLog : {};
+          const answeredKeys = Object.keys(answers);
+          if (answeredKeys.length === 0) continue;
+
+          let correctCount = 0;
+          if (lesson.correctAnswers) {
+            answeredKeys.forEach((qId) => {
+              if (answers[qId] === lesson.correctAnswers[qId]) {
+                correctCount += 1;
+              }
+            });
+          } else {
+            correctCount = Math.max(0, answeredKeys.length - Object.keys(errorLog).length);
+          }
+
+          return {
+            started: true,
+            answeredCount: answeredKeys.length,
+            correctCount,
+            errorCount: Object.keys(errorLog).length,
+            totalQuestions: lesson.totalQuestions || 10,
+            completed: answeredKeys.length >= (lesson.totalQuestions || 10),
+          };
+        } catch (_) {}
+      }
+
+      return {
+        started: false,
+        answeredCount: 0,
+        correctCount: 0,
+        errorCount: 0,
+        totalQuestions: lesson.totalQuestions || 10,
+        completed: false,
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 3. TOAST & CLIPBOARD SHARE HELPERS
+     * =========================================================================
+     */
+    let toastTimer = null;
+
+    function showToast(message, durationMs = 2600) {
+      const toast = document.getElementById('appToast');
+      const textEl = document.getElementById('appToastText');
+      if (!toast || !textEl) return;
+
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+
+      textEl.textContent = message;
+      toast.classList.remove('app-toast-hidden');
+      toast.classList.add('app-toast-visible');
+
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('app-toast-visible');
+        toast.classList.add('app-toast-hidden');
+      }, durationMs);
+    }
+
+    function copyProgressForComments() {
+      const availableLessons = LESSONS.filter((l) => l.status === 'available');
+      let totalCorrect = 0;
+      let totalPossible = 0;
+      const details = [];
+
+      availableLessons.forEach((lesson) => {
+        const prog = getLessonProgress(lesson);
+        if (prog.started) {
+          totalCorrect += prog.correctCount;
+          totalPossible += prog.totalQuestions;
+          details.push(`اليوم ${lesson.day}: ${prog.correctCount}/${prog.totalQuestions}`);
+        }
+      });
+
+      const shareText =
+        details.length > 0
+          ? `أذاكر حالياً سلسلة LDA لتعلم تحليل البيانات وذكاء الأعمال (6 أسابيع / 30 يوماً) 📊🔥 | تقدّمي: ${details.join(' • ')} (المجموع: ${totalCorrect}/${totalPossible})`
+          : `بدأت اليوم رحلتي في سلسلة LDA الكاملة لتعلم تحليل البيانات وذكاء الأعمال (30 يوماً / 120 مصطلحاً) 📊🚀`;
+
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = shareText;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        textarea.style.top = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        const copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+
+        if (copied) {
+          showToast('✅ تم نسخ تقدّمك! الصقه الآن في تعليقات المقطع 🔥');
+        } else {
+          showToast('تعذر النسخ التلقائي — حاول مرة أخرى');
+        }
+      } catch (_) {
+        showToast('تعذر النسخ التلقائي في هذا المتصفح');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. NATURAL FEMALE ENGLISH PRONUNCIATION (1.0x, ZERO UNDERLINES)
+     * =========================================================================
+     */
+    let preferredFemaleVoice = null;
+    let activeSpeakingEl = null;
+    let speechSafetyTimer = null;
+
+    const PREFERRED_FEMALE_PATTERNS = [
+      /ava.*enhanced|ava.*premium|ava/i,
+      /samantha.*enhanced|samantha.*premium|samantha/i,
+      /zoe.*enhanced|zoe/i,
+      /allison/i,
+      /nicky/i,
+      /microsoft aria/i,
+      /microsoft jenny/i,
+      /google us english/i,
+      /karen/i,
+      /moira/i,
+      /victoria/i,
+      /zira/i,
+    ];
+
+    const MALE_OR_ROBOTIC_BLOCKLIST =
+      /fred|albert|zarvox|trinoids|bells|boing|espeak|alex|daniel|aaron|arthur|david|mark|george|ryan|guy|christopher|eric/i;
+
+    function loadFemaleVoice() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        const voices = window.speechSynthesis.getVoices() || [];
+        const cleanEn = voices.filter(
+          (v) => /^en\b/i.test(v.lang) && !MALE_OR_ROBOTIC_BLOCKLIST.test(v.name)
+        );
+        const pool = cleanEn.length > 0 ? cleanEn : voices.filter((v) => /^en\b/i.test(v.lang));
+        if (pool.length === 0) return;
+
+        for (let i = 0; i < PREFERRED_FEMALE_PATTERNS.length; i++) {
+          const found = pool.find((v) => PREFERRED_FEMALE_PATTERNS[i].test(v.name));
+          if (found) {
+            preferredFemaleVoice = found;
+            return;
+          }
+        }
+        preferredFemaleVoice =
+          pool.find((v) => /female/i.test(v.name)) ||
+          pool.find((v) => /^en[-_]US$/i.test(v.lang)) ||
+          pool[0];
+      } catch (_) {}
+    }
+
+    if ('speechSynthesis' in window) {
+      loadFemaleVoice();
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = loadFemaleVoice;
+      }
+    }
+
+    function speakTerm(event, encodedTerm, el) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
+
+      const rawText = decodeURIComponent(encodedTerm || '').trim();
+      const spokenText = rawText
+        .replace(/&/g, ' and ')
+        .replace(/\bvs\./gi, 'versus')
+        .replace(/\//g, ', ')
+        .replace(/[()]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!spokenText) return;
+
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        showToast('تعذر تشغيل الصوت في هذا المتصفح');
+        return;
+      }
+
+      try {
+        if (speechSafetyTimer) {
+          clearTimeout(speechSafetyTimer);
+          speechSafetyTimer = null;
+        }
+        if (activeSpeakingEl) {
+          activeSpeakingEl.classList.remove('en-speaking');
+          activeSpeakingEl = null;
+        }
+        window.speechSynthesis.cancel();
+
+        if (!preferredFemaleVoice) loadFemaleVoice();
+
+        const utterance = new SpeechSynthesisUtterance(spokenText);
+        utterance.lang = 'en-US';
+        utterance.rate = 1.0;
+        utterance.pitch = 1.0;
+        if (preferredFemaleVoice) utterance.voice = preferredFemaleVoice;
+
+        if (el) {
+          activeSpeakingEl = el;
+          el.classList.add('en-speaking');
+        }
+
+        const estMs = Math.max(2200, spokenText.length * 100 + 1200);
+        showToast(`🔊 ${rawText}`, estMs);
+
+        const cleanup = () => {
+          if (speechSafetyTimer) {
+            clearTimeout(speechSafetyTimer);
+            speechSafetyTimer = null;
+          }
+          if (el) el.classList.remove('en-speaking');
+          if (activeSpeakingEl === el) activeSpeakingEl = null;
+        };
+
+        utterance.onend = cleanup;
+        utterance.onerror = cleanup;
+        speechSafetyTimer = setTimeout(cleanup, estMs);
+
+        window.speechSynthesis.speak(utterance);
+      } catch (_) {
+        if (el) el.classList.remove('en-speaking');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. RENDERING DASHBOARD, FILTERS & FULL 6-WEEK DIRECTORY
+     * =========================================================================
+     */
+    function updateDashboard() {
+      const availableLessons = LESSONS.filter((l) => l.status === 'available');
+      const latestAvailable = availableLessons[availableLessons.length - 1] || LESSONS[0];
+
+      const latestBtn = document.getElementById('latestLessonBtn');
+      const latestBtnText = document.getElementById('latestLessonBtnText');
+      if (latestBtn && latestBtnText && latestAvailable) {
+        latestBtn.setAttribute('href', latestAvailable.file);
+        latestBtnText.textContent = `انتقل لأحدث درس متاح (اليوم ${latestAvailable.day})`;
+      }
+
+      let completedLessons = 0;
+      let totalCorrect = 0;
+      let totalAvailableQuestions = 0;
+
+      availableLessons.forEach((lesson) => {
+        const prog = getLessonProgress(lesson);
+        totalAvailableQuestions += prog.totalQuestions;
+        totalCorrect += prog.correctCount;
+        if (prog.completed) {
+          completedLessons += 1;
+        }
+      });
+
+      const pct =
+        totalAvailableQuestions > 0
+          ? Math.round((totalCorrect / totalAvailableQuestions) * 100)
+          : 0;
+
+      document.getElementById('statAvailable').textContent = `${availableLessons.length}`;
+      document.getElementById('statCompleted').textContent = `${completedLessons}`;
+      document.getElementById('statTotalScore').textContent = `${totalCorrect}/${totalAvailableQuestions}`;
+      document.getElementById('progressPercentBadge').textContent = `${pct}%`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderFilters() {
+      const availableCount = LESSONS.filter((l) => l.status === 'available').length;
+      const filters = [
+        { id: 'all', label: `الكل (${LESSONS.length} درساً)` },
+        { id: 'available', label: `✅ المتاحة الآن (${availableCount})` },
+        { id: 'week1', label: '📘 أسبوع 1' },
+        { id: 'week2', label: '📊 أسبوع 2' },
+        { id: 'week3', label: '🧩 أسبوع 3' },
+        { id: 'week4', label: '⚡ أسبوع 4' },
+        { id: 'week5', label: '🎨 أسبوع 5' },
+        { id: 'week6', label: '🐍 أسبوع 6' },
+      ];
+
+      const container = document.getElementById('filterButtons');
+      container.innerHTML = filters
+        .map((f) => {
+          const isActive = currentFilter === f.id;
+          const cls = isActive
+            ? 'bg-indigo-600 text-white border-indigo-700 shadow-sm'
+            : 'bg-slate-100 hover:bg-indigo-50 text-slate-700 border-slate-200';
+
+          return `
+            <button
+              type="button"
+              onclick="setFilter('${f.id}')"
+              class="px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition cursor-pointer ${cls}"
+            >
+              ${f.label}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function setFilter(filterId) {
+      currentFilter = filterId;
+      renderFilters();
+      renderDirectory();
+    }
+
+    function handleSearch(val) {
+      currentQuery = String(val || '').trim().toLowerCase();
+      renderDirectory();
+    }
+
+    function notifyComingSoon(label) {
+      showToast(`⏳ ${label} قادم قريباً — تابعنا لتنزيله!`, 2800);
+    }
+
+    function matchesFilters(lesson) {
+      if (currentFilter === 'available' && lesson.status !== 'available') return false;
+      if (currentFilter.startsWith('week')) {
+        const wNum = parseInt(currentFilter.replace('week', ''), 10);
+        if (lesson.week !== wNum) return false;
+      }
+
+      if (currentQuery) {
+        const weekMeta = WEEKS_META[lesson.week];
+        const haystack = [
+          `اليوم ${lesson.day}`,
+          `day${lesson.day}`,
+          `الأسبوع ${lesson.week}`,
+          lesson.file,
+          lesson.title,
+          lesson.summary,
+          weekMeta ? weekMeta.tool : '',
+          ...lesson.terms,
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(currentQuery);
+      }
+
+      return true;
+    }
+
+    function renderDirectory() {
+      const container = document.getElementById('directoryContainer');
+      const filtered = LESSONS.filter(matchesFilters);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 shadow-sm animate-fade-in">
+            <div class="text-4xl mb-2">🔎</div>
+            <h3 class="text-lg font-extrabold text-slate-900">لا توجد دروس مطابقة لبحثك</h3>
+            <p class="text-slate-600 text-sm mt-1">جرّب البحث بكلمة أخرى مثل <span class="ltr-tag font-mono text-indigo-700" dir="ltr">Power Query</span> أو <span class="ltr-tag font-mono text-indigo-700" dir="ltr">DAX</span> أو <span class="ltr-tag font-mono text-indigo-700" dir="ltr">SQL</span>.</p>
+            <button
+              type="button"
+              onclick="resetSearchAndFilter()"
+              class="mt-4 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition cursor-pointer"
+            >
+              عرض جميع الدروس (30 درساً)
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const weeksToDisplay = [1, 2, 3, 4, 5, 6].filter((w) => filtered.some((l) => l.week === w));
+
+      container.innerHTML = weeksToDisplay
+        .map((weekNum) => {
+          const meta = WEEKS_META[weekNum];
+          const weekLessons = filtered.filter((l) => l.week === weekNum);
+
+          const cardsHtml = weekLessons
+            .map((lesson) => {
+              const isAvailable = lesson.status === 'available';
+              const prog = isAvailable ? getLessonProgress(lesson) : null;
+
+              let statusBadge = `
+                <span class="inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200">
+                  <span>⏳</span>
+                  <span>قريباً</span>
+                </span>
+              `;
+              if (isAvailable) {
+                if (prog && prog.completed) {
+                  statusBadge = `
+                    <span class="inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                      <span>✅</span>
+                      <span>مكتمل (${prog.correctCount}/${prog.totalQuestions})</span>
+                    </span>
+                  `;
+                } else if (prog && prog.started) {
+                  statusBadge = `
+                    <span class="inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                      <span>📝</span>
+                      <span>قيد التقدّم (${prog.correctCount}/${prog.totalQuestions})</span>
+                    </span>
+                  `;
+                } else {
+                  statusBadge = `
+                    <span class="inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span>🟢</span>
+                      <span>متاح الآن</span>
+                    </span>
+                  `;
+                }
+              }
+
+              const termsHtml = lesson.terms
+                .map(
+                  (term) => `
+                  <span
+                    role="button"
+                    tabindex="0"
+                    dir="ltr"
+                    onclick="speakTerm(event, '${encodeURIComponent(term)}', this)"
+                    onkeydown="if(event.key==='Enter'||event.key===' '){speakTerm(event, '${encodeURIComponent(term)}', this);}"
+                    title="اضغط لسماع النطق الإنجليزي"
+                    class="en-speakable inline-block font-mono text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-lg border transition ${
+                      isAvailable
+                        ? 'bg-indigo-50/70 hover:bg-indigo-100 text-indigo-800 border-indigo-200/80'
+                        : 'bg-slate-100 hover:bg-slate-200/70 text-slate-600 border-slate-200'
+                    }"
+                  >
+                    ${term}
+                  </span>
+                `
+                )
+                .join('');
+
+              const actionHtml = isAvailable
+                ? `
+                  <a
+                    href="${lesson.file}"
+                    class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm transition shadow-sm"
+                  >
+                    <span>${prog && prog.started ? 'استكمال ومراجعة الدرس' : 'ابدأ المذاكرة والاختبار'}</span>
+                    <span>⬅️</span>
+                  </a>
+                `
+                : `
+                  <button
+                    type="button"
+                    onclick="notifyComingSoon('اليوم ${lesson.day} (${lesson.file})')"
+                    class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold text-sm transition cursor-pointer border border-slate-200"
+                  >
+                    <span>🔒</span>
+                    <span>سيُفتح قريباً</span>
+                  </button>
+                `;
+
+              const cardStyle = isAvailable
+                ? `bg-white border-slate-200/90 border-t-4 ${meta.accentBorder} shadow-sm hover:shadow-md`
+                : 'bg-white/80 border-slate-200/75 border-dashed opacity-90 hover:opacity-100';
+
+              return `
+                <article class="rounded-2xl p-5 border flex flex-col justify-between gap-4 transition animate-fade-in ${cardStyle}">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${
+                          isAvailable
+                            ? 'bg-indigo-950 text-white'
+                            : 'bg-slate-200 text-slate-700'
+                        }">
+                          اليوم ${lesson.day}
+                        </span>
+                        <span class="ltr-tag font-mono text-[11px] font-semibold text-slate-400" dir="ltr">
+                          ${lesson.file}
+                        </span>
+                      </div>
+                      ${statusBadge}
+                    </div>
+
+                    <div>
+                      <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                        ${lesson.title}
+                      </h3>
+                      <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                        ${lesson.summary}
+                      </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 pt-0.5">
+                      ${termsHtml}
+                    </div>
+                  </div>
+
+                  <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                    ${
+                      isAvailable && prog && prog.errorCount > 0
+                        ? `<div class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5 flex items-center justify-between">
+                            <span>🔁 لديك ${prog.errorCount} أخطاء للمراجعة</span>
+                            <a href="${lesson.file}" class="underline hover:text-rose-900">راجعها</a>
+                          </div>`
+                        : ''
+                    }
+                    ${actionHtml}
+                  </div>
+                </article>
+              `;
+            })
+            .join('');
+
+          // Weekly Day 6 (30-Q Exam) & Day 7 (Practical Lab) Milestones Bar
+          const showMilestones = currentFilter !== 'available' && !currentQuery;
+          const milestonesHtml = showMilestones
+            ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                ${
+                  meta.examStatus === 'available'
+                    ? `<a href="${meta.examFile}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-950 transition">
+                        <div class="flex items-center gap-2.5">
+                          <span class="text-lg">📝</span>
+                          <div>
+                            <div class="text-xs font-extrabold text-indigo-700">تقييم الأسبوع ${weekNum} — اليوم 6</div>
+                            <div class="text-sm font-bold">${meta.examTitle}</div>
+                          </div>
+                        </div>
+                        <span class="text-xs font-extrabold bg-indigo-600 text-white px-3 py-1.5 rounded-lg shrink-0">ابدأ ⬅️</span>
+                      </a>`
+                    : `<button type="button" onclick="notifyComingSoon('${meta.examTitle}')" class="text-right flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 border border-dashed border-slate-300 text-slate-600 transition cursor-pointer">
+                        <div class="flex items-center gap-2.5">
+                          <span class="text-lg opacity-80">📝</span>
+                          <div>
+                            <div class="text-xs font-extrabold text-slate-500">تقييم الأسبوع ${weekNum} — اليوم 6 • <span class="ltr-tag font-mono" dir="ltr">${meta.examFile}</span></div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-700">${meta.examTitle}</div>
+                          </div>
+                        </div>
+                        <span class="text-xs font-bold bg-white border border-slate-200 text-slate-500 px-2.5 py-1 rounded-lg shrink-0">قريباً</span>
+                      </button>`
+                }
+
+                ${
+                  meta.labStatus === 'available'
+                    ? `<a href="${meta.labFile}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 transition">
+                        <div class="flex items-center gap-2.5">
+                          <span class="text-lg">🛠️</span>
+                          <div>
+                            <div class="text-xs font-extrabold text-emerald-700">تطبيق الأسبوع ${weekNum} — اليوم 7</div>
+                            <div class="text-sm font-bold">${meta.labTitle}</div>
+                          </div>
+                        </div>
+                        <span class="text-xs font-extrabold bg-emerald-600 text-white px-3 py-1.5 rounded-lg shrink-0">طبّق ⬅️</span>
+                      </a>`
+                    : `<button type="button" onclick="notifyComingSoon('${meta.labTitle}')" class="text-right flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 border border-dashed border-slate-300 text-slate-600 transition cursor-pointer">
+                        <div class="flex items-center gap-2.5">
+                          <span class="text-lg opacity-80">🛠️</span>
+                          <div>
+                            <div class="text-xs font-extrabold text-slate-500">تطبيق الأسبوع ${weekNum} — اليوم 7 • <span class="ltr-tag font-mono" dir="ltr">${meta.labFile}</span></div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-700">${meta.labTitle}</div>
+                          </div>
+                        </div>
+                        <span class="text-xs font-bold bg-white border border-slate-200 text-slate-500 px-2.5 py-1 rounded-lg shrink-0">قريباً</span>
+                      </button>`
+                }
+              </div>
+            `
+            : '';
+
+          return `
+            <div class="space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2.5 border-b border-slate-200">
+                <div>
+                  <div class="inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-0.5 rounded-full border mb-1.5 ${meta.badgeClass}">
+                    <span>${meta.emoji}</span>
+                    <span>الأسبوع ${weekNum} من 6</span>
+                  </div>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${meta.title}</h2>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-0.5">${meta.subtitle}</p>
+                </div>
+                <span class="text-xs font-bold text-slate-500 shrink-0">
+                  دروس الأسبوع: ${weekLessons.length} (20 مصطلحاً)
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                ${cardsHtml}
+              </div>
+
+              ${milestonesHtml}
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function resetSearchAndFilter() {
+      currentFilter = 'all';
+      currentQuery = '';
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      renderFilters();
+      renderDirectory();
+    }
+
+    function initPage() {
+      updateDashboard();
+      renderFilters();
+      renderDirectory();
+    }
+
+    window.addEventListener('DOMContentLoaded', initPage);
+    window.addEventListener('pageshow', initPage);
+  </script>
+</body>
+</html>
