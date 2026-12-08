@@ -119,9 +119,18 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div class="min-w-0">
-          <div class="no-auto-speak inline-flex items-center gap-2 bg-indigo-800/70 border border-indigo-600/50 text-indigo-100 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full mb-2.5">
-            <span>📘</span>
-            <span>الأسبوع 1 — اليوم 1 • CSDA121</span>
+          <div class="no-auto-speak flex flex-wrap items-center gap-2 mb-2.5">
+            <div class="inline-flex items-center gap-2 bg-indigo-800/70 border border-indigo-600/50 text-indigo-100 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full">
+              <span>📘</span>
+              <span>منصة LDA • الأسبوع 1 — اليوم 1</span>
+            </div>
+            <a
+              href="index.html"
+              class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full transition"
+            >
+              <span>🏠</span>
+              <span>الفهرس الرئيسي</span>
+            </a>
           </div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
             التأسيس في تحليل البيانات وذكاء الأعمال 📊
@@ -423,9 +432,14 @@
 
   <!-- ==================== FOOTER ==================== -->
   <footer id="pageFooter" class="bg-white border-t border-slate-200 py-5 px-4 sm:px-6 text-center text-xs sm:text-sm text-slate-500">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <span class="no-auto-speak">الأسبوع 1 — اليوم 1 • التأسيس في تحليل البيانات وذكاء الأعمال (CSDA121)</span>
-      <span class="ltr-tag font-mono" dir="ltr">Data • Information • Insight • Data Lifecycle</span>
+    <div class="max-w-6xl mx-auto space-y-2">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span class="no-auto-speak">منصة LDA • الأسبوع 1 — اليوم 1: التأسيس في تحليل البيانات وذكاء الأعمال</span>
+        <span class="ltr-tag font-mono" dir="ltr">Data • Information • Insight • Data Lifecycle</span>
+      </div>
+      <p class="no-auto-speak text-[11px] sm:text-xs text-slate-400 pt-2 border-t border-slate-100">
+        مبادرة تعلم ذاتي مجانية ومستقلة، غير تابعة رسمياً لشركة Microsoft أو أي جهة تعليمية.
+      </p>
     </div>
   </footer>
 
@@ -603,7 +617,7 @@
         id: 'd3',
         badge: 'سؤال 3 • Information أم Insight؟',
         question:
-          'في عبارة: «فرع ينبع حقق أعلى مبيعات في يوم الخميس، ويُوصى بزيادة مخزون المنتجات الأكثر طلباً قبل نهاية الأسبوع» — هل تصف هذه الجملة Information أم Insight، وما الذي يميزها؟',
+          'في عبارة: «فرع الرياض حقق أعلى مبيعات في يوم الخميس، ويُوصى بزيادة مخزون المنتجات الأكثر طلباً قبل نهاية الأسبوع» — هل تصف هذه الجملة Information أم Insight، وما الذي يميزها؟',
         answer:
           'تُعدّ هذه الجملة Insight لأنها لم تكتفِ بإظهار أن مبيعات الخميس الأعلى، بل ربطت ذلك بتوقيت نهاية الأسبوع وقدّمت توصية عملية واضحة (زيادة المخزون مسبقاً).',
         takeaway: 'Information توضح «ماذا حدث»، وInsight تفسر وتوجّه نحو قرار.',
@@ -833,14 +847,14 @@
 
     /**
      * =========================================================================
-     * 6. FIXED NATURAL FEMALE ENGLISH AUDIO ENGINE (1.0x)
-     *    - Single fixed female voice at normal natural speed (1.0x), NO menu
+     * 6. FIXED NATURAL FEMALE ENGLISH AUDIO ENGINE (0.85x)
+     *    - Single fixed female voice at clear slower speed (0.85x), NO menu
      *    - Instant iOS-safe natural female speech playback without getting stuck
      * =========================================================================
      */
     const GEMINI_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
     const FIXED_FEMALE_VOICE = 'Kore';
-    const FIXED_PLAYBACK_RATE = 1.0;
+    const FIXED_PLAYBACK_RATE = 0.85;
     const TTS_FETCH_TIMEOUT_MS = 4500;
     const apiKey = '';
 
@@ -1137,7 +1151,7 @@
           triggerEl.classList.add('en-speaking');
         }
 
-        const durationMs = Math.ceil((audioBuffer.duration || 1.4) * 1000);
+        const durationMs = Math.ceil(((audioBuffer.duration || 1.4) / FIXED_PLAYBACK_RATE) * 1000);
         showSpeechToast(`🔊 ${displayText}`, 0, Math.max(durationMs + 2000, 3500));
 
         source.onended = () => {
@@ -1234,7 +1248,7 @@
           triggerEl.classList.add('en-speaking');
         }
 
-        const estimatedMaxMs = Math.max(2600, spokenText.length * 105 + 1600);
+        const estimatedMaxMs = Math.max(2800, Math.ceil(spokenText.length * 125) + 1600);
         showSpeechToast(`🔊 ${displayText}`, 0, estimatedMaxMs);
 
         const cleanupFallback = () => {
@@ -1892,7 +1906,7 @@
                   aria-expanded="${isHintOpen}"
                   class="no-auto-speak inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1.5 rounded-lg border transition cursor-pointer ${
                     isHintOpen
-                      ? 'bg-amber-400 text-slate-950 border-amber-500 shadow-xs'
+                      ? 'bg-amber-400 text-slate-950 border-amber-500 shadow-sm'
                       : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300'
                   }"
                 >
