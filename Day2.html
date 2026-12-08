@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الأسبوع 1 — اليوم 2: أنواع البيانات وهياكلها</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts: Cairo (Arabic) & Inter (English / Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+            mono: ['Inter', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Smooth tab & card entrance animation */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.24s ease-out forwards;
+    }
+
+    /* Clean LTR isolation inside RTL Arabic paragraphs */
+    .ltr-tag {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /*
+     * Clickable English phrases:
+     * Visually identical to normal surrounding text — ZERO underline, border, or highlight.
+     */
+    .en-speakable {
+      direction: ltr;
+      unicode-bidi: isolate;
+      cursor: pointer;
+      text-decoration: none !important;
+      border-bottom: none !important;
+      background: transparent;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle pulse ONLY while actively speaking */
+    @keyframes subtleSpeakPulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.65;
+      }
+    }
+    .en-speaking {
+      animation: subtleSpeakPulse 0.85s ease-in-out infinite;
+    }
+
+    /* Discreet speaker button placed beside Quiz / Retry options containing English */
+    .option-speak-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.5rem;
+      min-height: 2.5rem;
+      border-radius: 0.75rem;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #4338ca;
+      font-size: 0.95rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .option-speak-btn:hover,
+    .option-speak-btn:focus-visible {
+      background-color: #4f46e5;
+      border-color: #4338ca;
+      color: #ffffff;
+      outline: none;
+    }
+
+    /* Minimal floating speech status toast */
+    .speech-toast {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .speech-toast-hidden {
+      opacity: 0;
+      transform: translate(-50%, 14px);
+      pointer-events: none;
+    }
+    .speech-toast-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-600 selection:text-white min-h-screen flex flex-col overflow-x-hidden">
+  <!-- ==================== CLEAN HEADER & LIVE DASHBOARD ==================== -->
+  <header class="bg-gradient-to-l from-indigo-950 via-indigo-900 to-slate-900 text-white shadow-lg border-b border-indigo-800/60">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="min-w-0">
+          <div class="no-auto-speak flex flex-wrap items-center gap-2 mb-2.5">
+            <div class="inline-flex items-center gap-2 bg-indigo-800/70 border border-indigo-600/50 text-indigo-100 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full">
+              <span>📘</span>
+              <span>منصة LDA • الأسبوع 1 — اليوم 2</span>
+            </div>
+            <a
+              href="index.html"
+              class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full transition"
+            >
+              <span>🏠</span>
+              <span>الفهرس الرئيسي</span>
+            </a>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+            أنواع البيانات وهياكلها في التحليل وذكاء الأعمال 🧩
+          </h1>
+          <p id="headerDescription" class="text-indigo-200 text-sm sm:text-base mt-1.5 max-w-3xl leading-relaxed">
+            الدرس الكامل (<span class="ltr-tag font-mono text-amber-300" dir="ltr">Quantitative Data</span>، <span class="ltr-tag font-mono text-amber-300" dir="ltr">Qualitative Data</span>، <span class="ltr-tag font-mono text-amber-300" dir="ltr">Structured Data</span>، و<span class="ltr-tag font-mono text-amber-300" dir="ltr">Unstructured &amp; Semi-structured Data</span>)، مستكشف تصنيف البيانات، أسئلة النقاش، والاختبار اليومي (60/40) مع سجل الأخطاء المتكررة.
+          </p>
+        </div>
+
+        <!-- Live Mastery Summary Pill -->
+        <div class="no-auto-speak bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 sm:p-4 flex items-center gap-4 self-start md:self-auto shrink-0">
+          <div>
+            <div class="text-xs text-indigo-200">الاختبار اليومي</div>
+            <div id="headerScore" class="text-lg sm:text-xl font-extrabold text-white">0 / 10</div>
+          </div>
+          <div class="h-9 w-px bg-white/20"></div>
+          <div>
+            <div class="text-xs text-indigo-200">سجل الأخطاء</div>
+            <div id="headerErrors" class="text-lg sm:text-xl font-extrabold text-amber-300">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Navigation Tabs -->
+      <nav aria-label="أقسام اليوم الثاني" class="no-auto-speak mt-6 flex flex-wrap gap-2 sm:gap-3">
+        <button
+          type="button"
+          data-tab="terms"
+          onclick="switchTab('terms')"
+          class="tab-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all cursor-pointer bg-white text-indigo-950 shadow-md"
+        >
+          <span>📚</span>
+          <span>الدرس والمصطلحات (4)</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="explorer"
+          onclick="switchTab('explorer')"
+          class="tab-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all cursor-pointer bg-indigo-800/60 text-indigo-100 hover:bg-indigo-700/80 border border-indigo-600/40"
+        >
+          <span>🔬</span>
+          <span>مستكشف أنواع وهياكل البيانات</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="discussion"
+          onclick="switchTab('discussion')"
+          class="tab-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all cursor-pointer bg-indigo-800/60 text-indigo-100 hover:bg-indigo-700/80 border border-indigo-600/40"
+        >
+          <span>💬</span>
+          <span>أسئلة الجلسة والنقاش (4)</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="quiz"
+          onclick="switchTab('quiz')"
+          class="tab-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all cursor-pointer bg-indigo-800/60 text-indigo-100 hover:bg-indigo-700/80 border border-indigo-600/40"
+        >
+          <span>📝</span>
+          <span>اختبار اليوم الثاني (10 أسئلة)</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="errors"
+          onclick="switchTab('errors')"
+          class="tab-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all cursor-pointer bg-indigo-800/60 text-indigo-100 hover:bg-indigo-700/80 border border-indigo-600/40"
+        >
+          <span>🔁</span>
+          <span>سجل الأخطاء المتكررة</span>
+          <span id="errorBadge" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-9">
+    <!-- ==================== TAB 1: 4 DAILY TERMS ==================== -->
+    <section id="section-terms" class="tab-section animate-fade-in space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+            <span>🎯</span>
+            <span>الدرس اليومي: مصطلحات اليوم الثاني الأربعة</span>
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">
+            تعرّف على المعنى الدقيق، الوصف، الفائدة العملية، ومثال من سطر واحد داخل أدوات التحليل مثل <span class="ltr-tag font-semibold text-indigo-700" dir="ltr">Excel</span> و<span class="ltr-tag font-semibold text-indigo-700" dir="ltr">Power BI</span>.
+          </p>
+        </div>
+        <div class="no-auto-speak flex flex-wrap gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="switchTab('explorer')"
+            class="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl transition shadow-sm cursor-pointer"
+          >
+            <span>المستكشف التفاعلي</span>
+            <span>⬅️</span>
+          </button>
+          <button
+            type="button"
+            onclick="switchTab('quiz')"
+            class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm px-4 py-2.5 rounded-xl transition shadow-sm cursor-pointer"
+          >
+            <span>الاختبار</span>
+            <span>📝</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Terms Grid (2x2 on desktop, 1 col on mobile) -->
+      <div id="termsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"></div>
+
+      <!-- Quick Scenario Integration Strip -->
+      <div id="integrationStrip" class="bg-gradient-to-l from-amber-50 via-white to-indigo-50 rounded-2xl p-5 sm:p-6 border border-amber-200/70 shadow-sm">
+        <h3 class="text-lg font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+          <span>⚡</span>
+          <span>كيف تجتمع هذه الأنواع والهياكل في ملف طلبات متجر واحد؟</span>
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+          <div class="bg-white p-4 rounded-xl border border-slate-200/80">
+            <div class="font-extrabold text-sky-700 mb-1">1) <span class="ltr-tag font-mono" dir="ltr">Quantitative &amp; Qualitative</span></div>
+            <p class="text-slate-600 leading-relaxed">قيمة الفاتورة (<span class="ltr-tag font-mono bg-slate-100 px-1.5 py-0.5 rounded" dir="ltr">420</span>) وعدد القطع (<span class="ltr-tag font-mono bg-slate-100 px-1.5 py-0.5 rounded" dir="ltr">3</span>) بيانات كمية، بينما اسم المدينة (<span class="font-bold text-slate-800">جدة</span>) وفئة المنتج (<span class="font-bold text-slate-800">إلكترونيات</span>) بيانات نوعية.</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200/80">
+            <div class="font-extrabold text-indigo-700 mb-1">2) <span class="ltr-tag font-mono" dir="ltr">Structured Data</span></div>
+            <p class="text-slate-600 leading-relaxed">جدول الفواتير في <span class="ltr-tag font-bold text-slate-800" dir="ltr">Excel</span> أو قاعدة بيانات علائقية مرتب بصفوف وأعمدة ثابتة الأنواع يسهل فرزها وجمعها فوراً.</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200/80">
+            <div class="font-extrabold text-emerald-700 mb-1">3) <span class="ltr-tag font-mono" dir="ltr">Semi-structured &amp; Unstructured</span></div>
+            <p class="text-slate-600 leading-relaxed">سجل الطلب القادم عبر <span class="ltr-tag font-mono bg-slate-100 px-1.5 py-0.5 rounded" dir="ltr">JSON</span> شبه منظم بوسوم متداخلة، وتقييمات العملاء النصية الحرة غير منظمة.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: INTERACTIVE DATA TYPES & STRUCTURES EXPLORER ==================== -->
+    <section id="section-explorer" class="tab-section hidden animate-fade-in space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+              <span>🔬</span>
+              <span>مستكشف أنواع البيانات وهياكلها التفاعلي</span>
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-1.5 leading-relaxed">
+              تصفّح الفئات الأربع الأساسية لليوم الثاني واختبر تمرير عيّنات بيانات واقعية لمعرفة كيف تُصنّف وما الإجراء التحليلي الأنسب لكل نوع.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="cycleSampleCase()"
+            class="no-auto-speak inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm px-4 py-3 rounded-xl transition shadow-sm cursor-pointer shrink-0"
+          >
+            <span>🎲</span>
+            <span>محاكاة فحص عيّنة بيانات جديدة</span>
+          </button>
+        </div>
+
+        <!-- Sample Inspector Banner -->
+        <div id="sampleInspectorBanner" class="hidden mt-4 p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-sm leading-relaxed"></div>
+      </div>
+
+      <!-- 4 Categories Stepper -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-6">
+        <div>
+          <div class="text-xs font-bold text-slate-500 mb-3">اضغط على أي فئة من الفئات الأربع لعرض تفاصيلها وإرشادها العملي:</div>
+          <div id="categoryStepper" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+
+        <!-- Active Category Detail Card -->
+        <div id="categoryDetailCard" class="rounded-2xl bg-gradient-to-br from-slate-50 to-indigo-50/60 border border-indigo-200/70 p-5 sm:p-6"></div>
+
+        <div class="no-auto-speak flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="stepCategory(-1)"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition cursor-pointer"
+            >
+              ➡️ الفئة السابقة
+            </button>
+            <button
+              type="button"
+              onclick="stepCategory(1)"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition cursor-pointer"
+            >
+              الفئة التالية ⬅️
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onclick="switchTab('quiz')"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition shadow-sm cursor-pointer"
+          >
+            ابدأ اختبار اليوم الثاني (10 أسئلة) 📝
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SESSION DISCUSSION & PRACTICE QUESTIONS ==================== -->
+    <section id="section-discussion" class="tab-section hidden animate-fade-in space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300 px-3 py-1 rounded-full mb-2">
+            <span>👥</span>
+            <span>مناسب للمذاكرة الفردية أو الجماعية مع زميل</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+            أسئلة الجلسة والنقاش لدرس اليوم الثاني (4 أسئلة)
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">
+            ناقش كل سؤال مع زميلك أو اختبر استنتاجك أولاً، ثم اضغط على «إظهار الإجابة النموذجية» لمقارنة إجابتك.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="toggleAllDiscussions()"
+          class="no-auto-speak px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition cursor-pointer shrink-0"
+        >
+          👁️ إظهار / إخفاء كل الإجابات
+        </button>
+      </div>
+
+      <div id="discussionContainer" class="space-y-5"></div>
+    </section>
+
+    <!-- ==================== TAB 4: 10-QUESTION QUIZ (60/40 RULE) ==================== -->
+    <section id="section-quiz" class="tab-section hidden animate-fade-in space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full mb-2">
+            <span>⚖️</span>
+            <span>قاعدة 60/40: 6 أسئلة لليوم الثاني + 4 مراجعة تراكمية من اليوم الأول فقط</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+            اختبار اليوم الثاني التفاعلي (10 أسئلة مستقلة)
+          </h2>
+          <p class="text-slate-600 text-sm mt-1">
+            استخدم زر <span class="font-bold text-amber-700">«💡 تلميح»</span> أعلى يسار البطاقة عند الحاجة، وتظهر شارة المصطلح بعد اختيار إجابتك فقط، كما تُسجّل الأخطاء تلقائياً في سجل الأخطاء المتكررة.
+          </p>
+        </div>
+
+        <div class="no-auto-speak flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onclick="resetQuiz()"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition cursor-pointer"
+          >
+            🔄 إعادة ضبط الاختبار
+          </button>
+        </div>
+      </div>
+
+      <!-- Score Summary Banner -->
+      <div id="quizScoreBanner" class="hidden rounded-2xl p-5 sm:p-6 border shadow-sm bg-white"></div>
+
+      <!-- Questions Container -->
+      <div id="quizContainer" class="space-y-5"></div>
+    </section>
+
+    <!-- ==================== TAB 5: AUTOMATIC ERROR LOG ==================== -->
+    <section id="section-errors" class="tab-section hidden animate-fade-in space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+            <span>🔁</span>
+            <span>سجل الأخطاء المتكررة (Error Log)</span>
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">
+            يُحدّث هذا السجل تلقائياً عند الإجابة بشكل غير صحيح على أي سؤال في الاختبار اليومي، ويتيح لك إعادة المحاولة الفورية لحذفه تلقائياً عند الإتقان.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="clearErrorLog()"
+          class="no-auto-speak px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm transition cursor-pointer shrink-0"
+        >
+          🗑️ مسح السجل
+        </button>
+      </div>
+
+      <div id="errorLogContainer" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer id="pageFooter" class="bg-white border-t border-slate-200 py-5 px-4 sm:px-6 text-center text-xs sm:text-sm text-slate-500">
+    <div class="max-w-6xl mx-auto space-y-2">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span class="no-auto-speak">منصة LDA • الأسبوع 1 — اليوم 2: أنواع البيانات وهياكلها</span>
+        <span class="ltr-tag font-mono" dir="ltr">Quantitative • Qualitative • Structured • Unstructured &amp; Semi-structured</span>
+      </div>
+      <p class="no-auto-speak text-[11px] sm:text-xs text-slate-400 pt-2 border-t border-slate-100">
+        مبادرة تعلم ذاتي مجانية ومستقلة، غير تابعة رسمياً لشركة Microsoft أو أي جهة تعليمية.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== MINIMAL NON-STUCK STATUS TOAST ==================== -->
+  <div
+    id="speechToast"
+    role="status"
+    aria-live="polite"
+    class="no-auto-speak speech-toast speech-toast-hidden fixed bottom-5 left-1/2 z-50 max-w-[92vw] bg-slate-900/95 text-white border border-indigo-400/40 shadow-2xl rounded-full px-4 py-2 flex items-center gap-2 text-xs sm:text-sm font-bold backdrop-blur-md"
+  >
+    <span id="speechToastText" class="truncate max-w-[78vw] sm:max-w-md"></span>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. DAY 2 CURRICULUM DATA: 4 FOUNDATIONAL TERMS
+     * =========================================================================
+     */
+    const DAY_2_TERMS = [
+      {
+        id: 'quantitative',
+        term: 'Quantitative Data',
+        arabicMeaning: 'البيانات الكمية',
+        emoji: '🔢',
+        badgeClass: 'bg-sky-100 text-sky-800 border-sky-200',
+        accentBorder: 'border-t-4 border-t-sky-500',
+        description:
+          'بيانات رقمية تعبّر عن مقدار أو عدد أو قياس (متقطعة مثل عدد الفواتير أو مستمرة مثل الوزن والوقت)، وتقبل الحسابات الرياضية المباشرة.',
+        benefit:
+          'تتيح حساب المجاميع والمتوسطات والتباين ومعدلات النمو لقياس الأداء بدقة كمية ومقارنة الفترات.',
+        toolExample:
+          'في Excel: استخدام الصيغة <span class="ltr-tag font-mono text-emerald-300" dir="ltr">=AVERAGE(C2:C50)</span> لحساب متوسط قيمة الطلبات الرقمية في عمود المبالغ.',
+      },
+      {
+        id: 'qualitative',
+        term: 'Qualitative Data',
+        arabicMeaning: 'البيانات النوعية الوصفية',
+        emoji: '🏷️',
+        badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        accentBorder: 'border-t-4 border-t-indigo-600',
+        description:
+          'بيانات وصفية أو فئوية تميّز الخصائص أو الفئات أو الترتيب (اسمية مثل المدينة واللون، أو ترتيبية مثل التقييم: منخفض، متوسط، مرتفع)، ولا تُجمع حسابياً كأرقام مقدار.',
+        benefit:
+          'تُستخدم كأبعاد تحليلية (Dimensions) لتقسيم الأرقام وفلترتها وتصنيف العملاء والمنتجات لمعرفة «حسب ماذا» يتغير الأداء.',
+        toolExample:
+          'في Excel: استخدام الصيغة <span class="ltr-tag font-mono text-emerald-300" dir="ltr">=COUNTIF(B2:B50,"الرياض")</span> لحساب عدد الطلبات الواردة من مدينة محددة.',
+      },
+      {
+        id: 'structured',
+        term: 'Structured Data',
+        arabicMeaning: 'البيانات المنظمة المهيكلة',
+        emoji: '🗂️',
+        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        accentBorder: 'border-t-4 border-t-emerald-600',
+        description:
+          'بيانات مضبوطة ومرتبة مسبقاً في صفوف وأعمدة ذات مخطط ثابت (Schema) ونوع بيانات واضح لكل عمود، مثل الجداول وقواعد البيانات العلائقية.',
+        benefit:
+          'تُعدّ الأسرع والأسهل في الاستعلام والفرز والربط والتحليل المباشر داخل Excel وSQL وPower BI.',
+        toolExample:
+          'في Excel: استخدام الصيغة <span class="ltr-tag font-mono text-emerald-300" dir="ltr">=SUMIFS(D2:D100,B2:B100,"إلكترونيات",C2:C100,"جدة")</span> لجمع مبيعات فئة ومدينة محددة من جدول منظم.',
+      },
+      {
+        id: 'semi-unstructured',
+        term: 'Unstructured & Semi-structured Data',
+        arabicMeaning: 'البيانات غير المنظمة وشبه المنظمة',
+        emoji: '🌐',
+        badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
+        accentBorder: 'border-t-4 border-t-amber-500',
+        description:
+          'البيانات غير المنظمة (Unstructured) تفتقر إلى جدول ثابت أو مخطط مسبق مثل النصوص الحرة والصور والفيديو؛ أما شبه المنظمة (Semi-structured) فتضم وسوماً أو مفاتيح مرنة مثل JSON وXML دون جدول صارم موحد.',
+        benefit:
+          'تفتح مصادراً غنية من التغذية الراجعة وواجهات البرمجة والوسائط، ولكنها تتطلب تحويلاً وتنظيفاً واستخراجاً قبل التحليل الجدولي.',
+        toolExample:
+          'في Power BI (Power Query): تحويل مصفوفة <span class="ltr-tag font-mono text-emerald-300" dir="ltr">JSON</span> القادمة من واجهة برمجية (API) إلى جدول أعمدة عبر خيار <span class="ltr-tag font-mono text-amber-200" dir="ltr">Convert to Table</span> ثم <span class="ltr-tag font-mono text-amber-200" dir="ltr">Expand</span>.',
+      },
+    ];
+
+    /**
+     * =========================================================================
+     * 2. INTERACTIVE EXPLORER CATEGORIES & REAL-WORLD SAMPLES
+     * =========================================================================
+     */
+    const EXPLORER_CATEGORIES = [
+      {
+        id: 1,
+        nameAr: 'كمية (Quantitative)',
+        nameEn: 'Quantitative',
+        emoji: '🔢',
+        summary:
+          'تمثّل مقاييس وأعداداً حقيقية يمكن جمعها وطرحها وحساب متوسطها وتشتتها، سواء كانت متقطعة (أعداد صحيحة) أو مستمرة (كسور وقياسات).',
+        practicalTip:
+          'تأكّد من أن العمود الرقمي مخزّن كرقم وليس كنص قبل تطبيق الدوال الحسابية في Excel أو Power BI.',
+        example: 'قيمة الفاتورة 340.50 ريال، أو عدد الزيارات اليومية 1,280 زيارة.',
+      },
+      {
+        id: 2,
+        nameAr: 'نوعية (Qualitative)',
+        nameEn: 'Qualitative',
+        emoji: '🏷️',
+        summary:
+          'تصف فئات أو خصائص أو مستويات ترتيبية، وتُستخدم لتجميع البيانات أو عدّ تكراراتها وليس لجمعها ككميات مالية.',
+        practicalTip:
+          'احذر من وضع أرقام رمزية (مثل رمز فئة 1 أو 2) كأرقام حسابية دون الانتباه إلى أنها تصنيف نوعي.',
+        example: 'طريقة الدفع (بطاقة، نقدي، تحويل) أو مستوى رضا العميل (ضعيف، جيد، ممتاز).',
+      },
+      {
+        id: 3,
+        nameAr: 'منظمة (Structured)',
+        nameEn: 'Structured',
+        emoji: '🗂️',
+        summary:
+          'تخضع لهيكل جدولي محدد مسبقاً (Schema) بأسماء أعمدة وأنواع بيانات واضحة، مما يجعلها جاهزة للاستعلام السريع.',
+        practicalTip:
+          'حافظ على اتساق نوع البيانات في كل عمود لتفادي الأخطاء عند التجميع أو الربط.',
+        example: 'جدول المبيعات في Excel أو قاعدة بيانات SQL بأعمدة (رقم الفاتورة، التاريخ، المبلغ، الفرع).',
+      },
+      {
+        id: 4,
+        nameAr: 'غير منظمة وشبه منظمة',
+        nameEn: 'Unstructured & Semi-structured',
+        emoji: '🌐',
+        summary:
+          'غير المنظمة مثل الملاحظات النصية الحرة والصور، وشبه المنظمة مثل JSON وXML التي تحتوي على مفاتيح أو وسوم مرنة بدون جدول مسطّح جاهز.',
+        practicalTip:
+          'استخدم أدوات التحويل والتفكيك مثل Power Query أو Python لتنظيمها قبل التحليل.',
+        example:
+          'رسالة JSON تحتوي على <span class="ltr-tag font-mono text-emerald-300 no-auto-speak" dir="ltr">{"order_id": 105, "city": "جدة", "items": 2}</span> أو تعليق نصي حر من عميل.',
+      },
+    ];
+
+    const SAMPLE_CASES = [
+      {
+        title: 'عيّنة 1: المبلغ الإجمالي للفاتورة (475 ريال)',
+        classification: 'كمية (Quantitative) داخل بيانات منظمة (Structured)',
+        guidance: 'يمكن جمعها وحساب متوسطها مباشرة في جدول منظم بعد التأكد من نوع البيانات الرقمي.',
+        focusCategory: 1,
+      },
+      {
+        title: 'عيّنة 2: اسم الفرع (فرع جدة)',
+        classification: 'نوعية (Qualitative) اسمية تُستخدم كبُعد للفلترة والتجميع',
+        guidance: 'نستخدمها لتقسيم المبيعات وعدّ الفواتير حسب الفرع وليس لجمع اسم الفرع حسابياً.',
+        focusCategory: 2,
+      },
+      {
+        title: 'عيّنة 3: ملف JSON قادم من واجهة برمجية (API)',
+        classification: 'شبه منظمة (Semi-structured)',
+        guidance: 'تحتوي على مفاتيح وتداخلات (Tags/Keys)، لذا نحتاج إلى فكّها وتوسيعها في Power Query أو Python لتصبح جدولاً منظماً.',
+        focusCategory: 4,
+      },
+      {
+        title: 'عيّنة 4: صور إيصالات ورقية أو تعليقات نصية حرة',
+        classification: 'غير منظمة (Unstructured)',
+        guidance: 'لا تملك مخططاً جدولياً ثابتاً، وتحتاج إلى استخراج أو معالجة مناسبة قبل إدخالها في التحليل الجدولي.',
+        focusCategory: 4,
+      },
+    ];
+
+    /**
+     * =========================================================================
+     * 3. 4 SESSION DISCUSSION & PEER STUDY QUESTIONS
+     * =========================================================================
+     */
+    const DISCUSSION_QUESTIONS = [
+      {
+        id: 'd1',
+        badge: 'سؤال 1 • Quantitative vs. Qualitative',
+        question:
+          'إذا كان لديك عمود في جدول يحتوي على «رقم الطلب (Order ID: 1001, 1002, 1003)»، فهل يُعدّ هذا العمود بيانات كمية (Quantitative) يمكن جمعها كقيمة مالية؟ ولماذا؟',
+        answer:
+          'لا يُعدّ رقم الطلب قيمة مالية أو مقداراً يُجمع حسابياً؛ فرغم أنه مكتوب بأرقام، إلا أنه معرّف (Identifier) يميّز كل طلب على حدة، وجمع أرقام الهوية أو الطلبات لا يعطي معنى تحليلياً صحيحاً.',
+        takeaway: 'ليس كل رقم في الجدول يُجمع حسابياً؛ المعرّفات تُستخدم للتمييز والربط وليس للجمع.',
+      },
+      {
+        id: 'd2',
+        badge: 'سؤال 2 • Structured vs. Semi-structured',
+        question:
+          'ما الفرق العملي بين بيانات منظمة (Structured) في جدول Excel وبين بيانات شبه منظمة (Semi-structured) بصيغة JSON؟',
+        answer:
+          'البيانات المنظمة تكون في صفوف وأعمدة ثابتة ومباشرة للتحليل، بينما بيانات JSON شبه منظمة تعتمد على مفاتيح وبنية متداخلة تحتاج إلى استخراج وتوسيع قبل أن تصبح جدولاً منظماً.',
+        takeaway: 'الهيكل الجدولي الثابت = Structured، والمفاتيح والوسوم المرنة = Semi-structured.',
+      },
+      {
+        id: 'd3',
+        badge: 'سؤال 3 • ربط اليوم 2 باليوم 1',
+        question:
+          'كيف تتحول تعليقات العملاء النصية غير المنظمة (Unstructured) عبر دورة حياة البيانات (Data Lifecycle) إلى رؤية تحليلية (Insight)؟',
+        answer:
+          'تبدأ كبيانات خام غير منظمة، ثم نجمعها وننظفها ونصنّفها، ونلخص تكرار الشكاوى لتصبح معلومات (Information)، ثم نكتشف السبب الرئيسي للشكوى ونقترح إجراءً يعالجها لتصبح رؤية تحليلية (Insight).',
+        takeaway: 'تنظيم البيانات وفهمها يفتح الطريق لاستخراج Information ثم Insight.',
+      },
+      {
+        id: 'd4',
+        badge: 'سؤال 4 • تصنيف عملي سريع',
+        question:
+          'في بيانات رحلات التوصيل: «المسافة بالكيلومتر (18.5 كم)» و«حالة التوصيل (مكتمل، متأخر، ملغى)» — أيّهما بيانات كمية وأيّهما بيانات نوعية، وكيف نستفيد من كل منهما في التقرير؟',
+        answer:
+          'المسافة (18.5 كم) بيانات كمية (Quantitative) لحساب المتوسط والمجموع، وحالة التوصيل بيانات نوعية (Qualitative) ترتيبية أو فئوية لتقسيم الرحلات وحساب نسبة التأخير في كل حالة.',
+        takeaway: 'الكمي يقيس المقدار، والنوعي يقسّم السياق ويوضّح الفئات.',
+      },
+    ];
+
+    /**
+     * =========================================================================
+     * 4. 10 INDEPENDENT QUIZ QUESTIONS (60/40 RULE: 6 DAY 2 + 4 DAY 1 REVIEW)
+     *    - q.topic badge is strictly HIDDEN before answering, revealed ONLY AFTER
+     *    - Arabic numbering (NO arrows) in classification question (q6)
+     * =========================================================================
+     */
+    const QUIZ_QUESTIONS = [
+      // 6 Questions for Day 2 (60%)
+      {
+        id: 'q1',
+        type: 'mcq',
+        typeLabel: 'اختيار من متعدد',
+        topic: 'Quantitative Data',
+        hint: 'ابحث عن الحقل الذي يمثّل مقداراً أو عدداً يقبل الحسابات الرياضية المباشرة.',
+        prompt:
+          'في جدول مبيعات يومية، ظهرت الحقول التالية: اسم المندوب، اسم المدينة، قيمة الفاتورة بالريال، وطريقة الدفع. أيُّ حقل يمثّل بيانات كمية (Quantitative)؟',
+        options: ['اسم المندوب', 'اسم المدينة', 'قيمة الفاتورة بالريال', 'طريقة الدفع'],
+        correctIndex: 2,
+        explanation:
+          'قيمة الفاتورة بالريال مقدار رقمي يقبل العمليات الحسابية مثل الجمع والمتوسط، مما يجعلها بيانات كمية (Quantitative Data).',
+      },
+      {
+        id: 'q2',
+        type: 'mcq',
+        typeLabel: 'اختيار من متعدد',
+        topic: 'Qualitative Data',
+        hint: 'ركّز على الحقل الذي يصف فئة أو تصنيفاً ولا يُجمع كقيمة مقدار.',
+        prompt:
+          'صنّف متجر تقييمات العملاء إلى ثلاث فئات: (مقبول، جيد، ممتاز). ما نوع هذه البيانات؟',
+        options: ['Quantitative Data', 'Qualitative Data', 'Structured Data', 'Unstructured Data'],
+        correctIndex: 1,
+        explanation:
+          'تصنيف التقييم إلى فئات وصفية أو ترتيبية (مقبول، جيد، ممتاز) يُعدّ بيانات نوعية (Qualitative Data).',
+      },
+      {
+        id: 'q3',
+        type: 'mcq',
+        typeLabel: 'اختيار من متعدد',
+        topic: 'Structured Data',
+        hint: 'أي شكل بيانات يأتي مرتباً في صفوف وأعمدة ثابتة الأنواع وجاهز للاستعلام المباشر؟',
+        prompt:
+          'أيُّ مثال مما يلي يمثّل بيانات منظمة (Structured Data) بأوضح صورة؟',
+        options: [
+          'مقطع فيديو لكاميرا مراقبة في المستودع',
+          'جدول فواتير في Excel بأعمدة واضحة (رقم الفاتورة، التاريخ، المدينة، المبلغ)',
+          'صورة ممسوحة ضوئياً لإيصال ورقي',
+          'رسالة صوتية مسجلة من خدمة العملاء',
+        ],
+        correctIndex: 1,
+        explanation:
+          'الجدول المرتب بصفوف وأعمدة واضحة ومحددة الأنواع يمثّل بيانات منظمة (Structured Data).',
+      },
+      {
+        id: 'q4',
+        type: 'mcq',
+        typeLabel: 'اختيار من متعدد',
+        topic: 'Semi-structured Data',
+        hint: 'تذكّر الفرق بين جدول ثابت وبين ملف يعتمد على مفاتيح ووسوم مرنة مثل JSON.',
+        prompt:
+          'استقبل نظام التحليل بيانات من واجهة برمجية (API) بصيغة JSON تحتوي على مفاتيح وحقول متداخلة دون جدول ثابت موحد. كيف نصنّف هذا الهيكل؟',
+        options: [
+          'Structured Data',
+          'Semi-structured Data',
+          'Quantitative Data فقط',
+          'Data Lifecycle',
+        ],
+        correctIndex: 1,
+        explanation:
+          'بيانات JSON تعتمد على وسوم ومفاتيح مرنة ومتداخلة دون مخطط جدولي صارم، ولذلك تُعدّ بيانات شبه منظمة (Semi-structured Data).',
+      },
+      {
+        id: 'q5',
+        type: 'tf',
+        typeLabel: 'صح أو خطأ',
+        topic: 'Unstructured Data',
+        hint: 'هل تملك النصوص الحرة غير المرتبة في جدول ثابت مخططاً مسبقاً جاهزاً للتحليل الجدولي؟',
+        prompt:
+          'تُعدّ الملاحظات النصية الحرة غير المرتبطة بجدول أو مخطط ثابت مثالاً على البيانات غير المنظمة (Unstructured Data).',
+        options: ['صح', 'خطأ'],
+        correctIndex: 0,
+        explanation:
+          'صح؛ النصوص الحرة غير المرتبة بهيكل جدولي ثابت تفتقر إلى مخطط مسبق وتُعدّ بيانات غير منظمة (Unstructured Data).',
+      },
+      {
+        id: 'q6',
+        type: 'classify',
+        typeLabel: 'تصنيف قصير',
+        topic: 'Quantitative vs. Qualitative',
+        hint: 'طابق كل رقم على حدة: (1) وزن رقمي، (2) شركة الشحن الوصفية، (3) جدول صفوف وأعمدة.',
+        prompt:
+          'في كشف شحنات: لديك (1) وزن الشحنة بالكيلوجرام، (2) شركة الشحن، و(3) جدول شحنات مرتب في أعمدة وصفوف واضحة. ما التصنيف الصحيح بالترتيب من 1 إلى 3؟',
+        options: [
+          '1) Quantitative، ثم 2) Qualitative، ثم 3) Structured',
+          '1) Qualitative، ثم 2) Quantitative، ثم 3) Unstructured',
+          '1) Structured، ثم 2) Quantitative، ثم 3) Qualitative',
+          '1) Qualitative، ثم 2) Structured، ثم 3) Quantitative',
+        ],
+        correctIndex: 0,
+        explanation:
+          'وزن الشحنة رقم مقدار (Quantitative)، وشركة الشحن فئة وصفية (Qualitative)، والجدول المرتب بأعمدة وصفوف يمثل هيكلاً منظماً (Structured).',
+      },
+
+      // 4 Cumulative Review Questions from Day 1 ONLY (40%)
+      {
+        id: 'q7',
+        type: 'mcq',
+        typeLabel: 'مراجعة تراكمية • اليوم 1',
+        topic: 'Data vs. Information',
+        hint: 'مراجعة اليوم 1: متى تتحول الأرقام الخام إلى معلومات ذات معنى؟',
+        prompt:
+          'أرقام خام مثل (120، 240، 190) بلا عناوين تُمثّل (Data)، وعند تجميعها وربطها بسياق واضح مثل «إجمالي مبيعات الاثنين 550 ريال» تصبح ماذا؟',
+        options: ['Information', 'Insight', 'Unstructured Data', 'Qualitative Data'],
+        correctIndex: 0,
+        explanation:
+          'ربط الأرقام الخام بسياق واضح يوضح ماذا حدث يحوّلها إلى معلومات (Information).',
+      },
+      {
+        id: 'q8',
+        type: 'mcq',
+        typeLabel: 'مراجعة تراكمية • اليوم 1',
+        topic: 'Insight',
+        hint: 'مراجعة اليوم 1: ما الذي يميّز الرؤية التحليلية عن مجرد عرض الأرقام؟',
+        prompt:
+          'اكتشف محلل أن مبيعات فرع جدة ترتفع 30% في عطلة نهاية الأسبوع بسبب زيادة الزوار، فأوصى بزيادة المخزون قبل الخميس. ماذا يُسمى هذا الاستنتاج والتوصية؟',
+        options: ['Data', 'Information', 'Insight', 'Structured Data'],
+        correctIndex: 2,
+        explanation:
+          'تفسير السبب وتوجيه قرار عملي واضح (زيادة المخزون قبل الخميس) يمثّل رؤية تحليلية (Insight).',
+      },
+      {
+        id: 'q9',
+        type: 'tf',
+        typeLabel: 'مراجعة تراكمية • اليوم 1',
+        topic: 'Data Lifecycle',
+        hint: 'مراجعة اليوم 1: هل دورة حياة البيانات مسار جامد باتجاه واحد أم مرن؟',
+        prompt:
+          'في دورة حياة البيانات (Data Lifecycle)، إذا اكتشفت أخطاء أو تكرارات في مرحلة متأخرة، يمكنك العودة إلى مرحلة سابقة مثل التنظيف لمعالجتها ضمن مسار مرن غير خطي.',
+        options: ['صح', 'خطأ'],
+        correctIndex: 0,
+        explanation:
+          'صح؛ دورة حياة البيانات مرنة وغير خطية وتسمح بالعودة لمرحلة سابقة عند اكتشاف أخطاء أو تكرارات.',
+      },
+      {
+        id: 'q10',
+        type: 'scenario',
+        typeLabel: 'مراجعة تراكمية • اليوم 1',
+        topic: 'Data Lifecycle',
+        hint: 'مراجعة اليوم 1: ما أثر ترك التكرارات دون تنظيف في المشروع التحليلي؟',
+        prompt:
+          'أثناء العمل على ملف مبيعات لاحظت وجود فواتير مكررة لم تُحذف سابقاً. ما التصرف الصحيح وفق Data Lifecycle، وما أثر ترك التكرار دون معالجة؟',
+        options: [
+          'تركها لأن التكرار لا يؤثر على المجاميع',
+          'العودة للتنظيف لحذف التكرار؛ لأن تركه يضخّم النتائج ويجعلها غير صحيحة ومضللة',
+          'إلغاء مرحلة التحليل والاكتفاء بالبيانات الخام',
+          'اعتبار التقرير نهائياً دون أي مراجعة',
+        ],
+        correctIndex: 1,
+        explanation:
+          'العودة إلى مرحلة التنظيف لحذف التكرار هو الإجراء الصحيح، لأن ترك التكرار يضخّم الأرقام ويؤدي إلى نتائج غير صحيحة ومضللة.',
+      },
+    ];
+
+    /**
+     * =========================================================================
+     * 5. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'da_bi_day2_v2';
+
+    let appState = {
+      activeTab: 'terms',
+      selectedCategory: 1,
+      sampleIndex: -1,
+      answers: {},
+      errorLog: {},
+      revealedHints: {},
+      revealedDiscussions: {},
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            activeTab: parsed.activeTab || 'terms',
+            selectedCategory:
+              typeof parsed.selectedCategory === 'number' ? parsed.selectedCategory : 1,
+            sampleIndex:
+              typeof parsed.sampleIndex === 'number' ? parsed.sampleIndex : -1,
+            answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
+            errorLog: parsed.errorLog && typeof parsed.errorLog === 'object' ? parsed.errorLog : {},
+            revealedHints:
+              parsed.revealedHints && typeof parsed.revealedHints === 'object'
+                ? parsed.revealedHints
+                : {},
+            revealedDiscussions:
+              parsed.revealedDiscussions && typeof parsed.revealedDiscussions === 'object'
+                ? parsed.revealedDiscussions
+                : {},
+          };
+        }
+      } catch (err) {
+        console.warn('تعذر قراءة الحالة المحفوظة:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn('تعذر حفظ الحالة:', err);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. FIXED NATURAL FEMALE ENGLISH AUDIO ENGINE (0.85x)
+     *    - Single fixed female voice at clear slower speed (0.85x), NO menu
+     *    - Supports Gemini TTS ("Kore") when runtime key is available + caching
+     *    - Instant synchronous iOS-safe natural female Web Speech playback when
+     *      no runtime TTS key is injected or if Gemini TTS fails/times out
+     *    - Guaranteed non-stuck toast & cleanup timers
+     * =========================================================================
+     */
+    const GEMINI_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+    const FIXED_FEMALE_VOICE = 'Kore';
+    const FIXED_PLAYBACK_RATE = 0.85;
+    const TTS_FETCH_TIMEOUT_MS = 4500;
+    const apiKey = ''; // Automatically populated only if runtime injects a key
+
+    const ttsAudioCache = new Map();
+    let geminiTtsUnavailable = false;
+    let sharedAudioCtx = null;
+    let activeRequestId = 0;
+    let activeAbortController = null;
+    let activeBufferSource = null;
+    let activeSpeakingEl = null;
+    let toastHideTimer = null;
+    let toastSafetyTimer = null;
+    let fallbackSafetyTimer = null;
+    let speechPrimed = false;
+
+    let preferredFallbackFemaleVoice = null;
+    let activeFallbackUtterance = null;
+
+    // Priority order for natural human-like female English voices across iOS, macOS, Android, Windows
+    const PREFERRED_FEMALE_VOICE_PATTERNS = [
+      /ava.*enhanced|ava.*premium|ava/i,
+      /samantha.*enhanced|samantha.*premium|samantha/i,
+      /zoe.*enhanced|zoe.*premium|zoe/i,
+      /allison.*enhanced|allison/i,
+      /nicky.*enhanced|nicky/i,
+      /microsoft aria online|microsoft aria/i,
+      /microsoft jenny online|microsoft jenny/i,
+      /google us english/i,
+      /karen.*enhanced|karen/i,
+      /moira.*enhanced|moira/i,
+      /tessa.*enhanced|tessa/i,
+      /victoria/i,
+      /zira/i,
+      /siri.*female/i,
+    ];
+
+    const ROBOTIC_OR_MALE_BLOCKLIST =
+      /fred|albert|zarvox|trinoids|bells|boing|espeak|bahh|bad news|bubbles|cellos|deranged|good news|hysterical|junior|organ|ralph|whisper|wobble|superstar|jester|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|alex|daniel|aaron|arthur|david|mark|george|ryan|guy|christopher|eric|roger|steffan/i;
+
+    /**
+     * Synchronously unlock AudioContext inside user tap gesture (iOS Safari requirement).
+     */
+    function unlockAudioContextSync() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      try {
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().catch(() => {});
+          const silentBuffer = sharedAudioCtx.createBuffer(1, 1, 22050);
+          const silentSource = sharedAudioCtx.createBufferSource();
+          silentSource.buffer = silentBuffer;
+          silentSource.connect(sharedAudioCtx.destination);
+          silentSource.start(0);
+        }
+        return sharedAudioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    /**
+     * Prime iOS Web Speech synchronously inside the first tap gesture if an async fetch is attempted.
+     */
+    function primeSpeechSynthesisSync() {
+      if (speechPrimed || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        return;
+      }
+      try {
+        const primer = new SpeechSynthesisUtterance('');
+        primer.volume = 0;
+        primer.lang = 'en-US';
+        window.speechSynthesis.speak(primer);
+        speechPrimed = true;
+      } catch (_) {}
+    }
+
+    /**
+     * Stop any active audio playback, abort in-flight requests, and clear timers.
+     */
+    function stopAllAudio() {
+      if (activeAbortController) {
+        try {
+          activeAbortController.abort();
+        } catch (_) {}
+        activeAbortController = null;
+      }
+
+      if (activeBufferSource) {
+        try {
+          activeBufferSource.onended = null;
+          activeBufferSource.stop();
+          activeBufferSource.disconnect();
+        } catch (_) {}
+        activeBufferSource = null;
+      }
+
+      if (fallbackSafetyTimer) {
+        clearTimeout(fallbackSafetyTimer);
+        fallbackSafetyTimer = null;
+      }
+
+      if ('speechSynthesis' in window) {
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (_) {}
+      }
+      activeFallbackUtterance = null;
+
+      if (activeSpeakingEl) {
+        activeSpeakingEl.classList.remove('en-speaking');
+        activeSpeakingEl = null;
+      }
+    }
+
+    function clearToastTimers() {
+      if (toastHideTimer) {
+        clearTimeout(toastHideTimer);
+        toastHideTimer = null;
+      }
+      if (toastSafetyTimer) {
+        clearTimeout(toastSafetyTimer);
+        toastSafetyTimer = null;
+      }
+    }
+
+    function hideSpeechToastNow() {
+      clearToastTimers();
+      const toast = document.getElementById('speechToast');
+      if (!toast) return;
+      toast.classList.remove('speech-toast-visible');
+      toast.classList.add('speech-toast-hidden');
+    }
+
+    function showSpeechToast(message, autoHideMs = 0, safetyMaxMs = 5500) {
+      const toast = document.getElementById('speechToast');
+      const textEl = document.getElementById('speechToastText');
+      if (!toast || !textEl) return;
+
+      clearToastTimers();
+      textEl.textContent = message;
+      toast.classList.remove('speech-toast-hidden');
+      toast.classList.add('speech-toast-visible');
+
+      if (autoHideMs > 0) {
+        toastHideTimer = setTimeout(hideSpeechToastNow, autoHideMs);
+      }
+
+      toastSafetyTimer = setTimeout(hideSpeechToastNow, Math.max(safetyMaxMs, autoHideMs || 0));
+    }
+
+    /**
+     * Convert '&' to 'and' and clean stray symbols while preserving full English phrases.
+     */
+    function prepareSpokenEnglish(rawText) {
+      return String(rawText || '')
+        .replace(/&/g, ' and ')
+        .replace(/\s*\/\s*/g, ', ')
+        .replace(/[^A-Za-z0-9\s,\-']/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function base64ToUint8Array(base64Str) {
+      const cleanBase64 = String(base64Str || '').replace(/\s+/g, '');
+      const binaryString = atob(cleanBase64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function decodeInlineAudioToBuffer(audioCtx, base64Data, mimeType) {
+      const bytes = base64ToUint8Array(base64Data);
+      if (bytes.byteLength < 4) {
+        throw new Error('Empty audio payload');
+      }
+
+      const normalizedMime = String(mimeType || '').toLowerCase();
+      const isEncodedContainer =
+        normalizedMime.includes('wav') ||
+        normalizedMime.includes('mpeg') ||
+        normalizedMime.includes('mp3') ||
+        normalizedMime.includes('ogg') ||
+        normalizedMime.includes('webm') ||
+        normalizedMime.includes('mp4') ||
+        normalizedMime.includes('aac');
+
+      if (isEncodedContainer) {
+        const slicedBuffer = bytes.buffer.slice(
+          bytes.byteOffset,
+          bytes.byteOffset + bytes.byteLength
+        );
+        return await audioCtx.decodeAudioData(slicedBuffer);
+      }
+
+      // Raw signed 16-bit little-endian linear PCM (audio/L16 or audio/pcm)
+      const rateMatch = normalizedMime.match(/rate=(\d+)/i);
+      const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+      const usableByteLength = bytes.byteLength - (bytes.byteLength % 2);
+      const numSamples = usableByteLength / 2;
+
+      if (numSamples <= 0) {
+        throw new Error('Zero PCM samples');
+      }
+
+      const view = new DataView(bytes.buffer, bytes.byteOffset, usableByteLength);
+      const floatSamples = new Float32Array(numSamples);
+      for (let i = 0; i < numSamples; i++) {
+        floatSamples[i] = view.getInt16(i * 2, true) / 32768.0;
+      }
+
+      const audioBuffer = audioCtx.createBuffer(1, numSamples, sampleRate);
+      if (typeof audioBuffer.copyToChannel === 'function') {
+        audioBuffer.copyToChannel(floatSamples, 0);
+      } else {
+        audioBuffer.getChannelData(0).set(floatSamples);
+      }
+      return audioBuffer;
+    }
+
+    async function fetchGeminiTtsAudio(spokenText, requestId) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TTS_MODEL}:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [
+          {
+            parts: [{ text: spokenText }],
+          },
+        ],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: FIXED_FEMALE_VOICE },
+            },
+          },
+        },
+        model: GEMINI_TTS_MODEL,
+      };
+
+      const controller = new AbortController();
+      activeAbortController = controller;
+      const timeoutId = setTimeout(() => {
+        try {
+          controller.abort();
+        } catch (_) {}
+      }, TTS_FETCH_TIMEOUT_MS);
+
+      try {
+        if (requestId !== activeRequestId || controller.signal.aborted) {
+          throw new Error('Aborted');
+        }
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          // If auth fails (400/401/403), skip Gemini TTS on future clicks for instant 0ms playback
+          if (response.status === 400 || response.status === 401 || response.status === 403) {
+            geminiTtsUnavailable = true;
+          }
+          throw new Error(`TTS HTTP ${response.status}`);
+        }
+
+        const result = await response.json();
+        const parts = result?.candidates?.[0]?.content?.parts || [];
+        const audioPart = parts.find((p) => p?.inlineData?.data);
+        if (!audioPart || !audioPart.inlineData.data) {
+          throw new Error('Missing inline audio data');
+        }
+
+        return {
+          data: audioPart.inlineData.data,
+          mimeType: audioPart.inlineData.mimeType || 'audio/L16;rate=24000',
+        };
+      } finally {
+        clearTimeout(timeoutId);
+        if (activeAbortController === controller) {
+          activeAbortController = null;
+        }
+      }
+    }
+
+    function playDecodedAudioBuffer(audioCtx, audioBuffer, displayText, triggerEl, requestId) {
+      if (requestId !== activeRequestId) return false;
+      try {
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+
+        const source = audioCtx.createBufferSource();
+        source.buffer = audioBuffer;
+        source.playbackRate.value = FIXED_PLAYBACK_RATE;
+        source.connect(audioCtx.destination);
+
+        activeBufferSource = source;
+        if (triggerEl) {
+          activeSpeakingEl = triggerEl;
+          triggerEl.classList.add('en-speaking');
+        }
+
+        const durationMs = Math.ceil(((audioBuffer.duration || 1.4) / FIXED_PLAYBACK_RATE) * 1000);
+        showSpeechToast(`🔊 ${displayText}`, 0, Math.max(durationMs + 2000, 3500));
+
+        source.onended = () => {
+          if (activeBufferSource === source) {
+            activeBufferSource = null;
+          }
+          if (triggerEl) {
+            triggerEl.classList.remove('en-speaking');
+          }
+          if (activeSpeakingEl === triggerEl) {
+            activeSpeakingEl = null;
+          }
+          if (requestId === activeRequestId) {
+            toastHideTimer = setTimeout(hideSpeechToastNow, 900);
+          }
+        };
+
+        source.start(0);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    /**
+     * Preload and rank natural female English Web Speech voices (en-US preferred).
+     */
+    function preloadFallbackFemaleVoice() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (voices.length === 0) return;
+
+        const cleanEnVoices = voices.filter(
+          (v) => /^en\b/i.test(v.lang) && !ROBOTIC_OR_MALE_BLOCKLIST.test(v.name)
+        );
+        const pool = cleanEnVoices.length > 0 ? cleanEnVoices : voices.filter((v) => /^en\b/i.test(v.lang));
+        if (pool.length === 0) return;
+
+        for (let i = 0; i < PREFERRED_FEMALE_VOICE_PATTERNS.length; i++) {
+          const pattern = PREFERRED_FEMALE_VOICE_PATTERNS[i];
+          const matched = pool.find((v) => pattern.test(v.name));
+          if (matched) {
+            preferredFallbackFemaleVoice = matched;
+            return;
+          }
+        }
+
+        preferredFallbackFemaleVoice =
+          pool.find((v) => /female/i.test(v.name) && /^en[-_]US$/i.test(v.lang)) ||
+          pool.find((v) => /female/i.test(v.name)) ||
+          pool.find((v) => /^en[-_]US$/i.test(v.lang)) ||
+          pool[0] ||
+          null;
+      } catch (_) {}
+    }
+
+    if ('speechSynthesis' in window) {
+      preloadFallbackFemaleVoice();
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = preloadFallbackFemaleVoice;
+      }
+    }
+
+    /**
+     * Play using natural female Web Speech voice at 1.0x speed.
+     * Safe for iOS Safari / WebView and desktop browsers.
+     */
+    function playFallbackFemaleSpeech(spokenText, displayText, triggerEl, requestId) {
+      if (requestId !== activeRequestId) return;
+
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        if (triggerEl) triggerEl.classList.remove('en-speaking');
+        if (activeSpeakingEl === triggerEl) activeSpeakingEl = null;
+        showSpeechToast('تعذر تشغيل الصوت في هذا المتصفح', 2200, 2600);
+        return;
+      }
+
+      try {
+        if (!preferredFallbackFemaleVoice) {
+          preloadFallbackFemaleVoice();
+        }
+
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+
+        const utterance = new SpeechSynthesisUtterance(spokenText);
+        utterance.lang = 'en-US';
+        utterance.rate = FIXED_PLAYBACK_RATE;
+        utterance.pitch = 1.0;
+        utterance.volume = 1.0;
+
+        if (preferredFallbackFemaleVoice) {
+          utterance.voice = preferredFallbackFemaleVoice;
+        }
+
+        activeFallbackUtterance = utterance;
+        if (triggerEl) {
+          activeSpeakingEl = triggerEl;
+          triggerEl.classList.add('en-speaking');
+        }
+
+        const estimatedMaxMs = Math.max(2800, Math.ceil(spokenText.length * 125) + 1600);
+        showSpeechToast(`🔊 ${displayText}`, 0, estimatedMaxMs);
+
+        const cleanupFallback = () => {
+          if (fallbackSafetyTimer) {
+            clearTimeout(fallbackSafetyTimer);
+            fallbackSafetyTimer = null;
+          }
+          if (triggerEl) {
+            triggerEl.classList.remove('en-speaking');
+          }
+          if (activeSpeakingEl === triggerEl) {
+            activeSpeakingEl = null;
+          }
+          if (activeFallbackUtterance === utterance) {
+            activeFallbackUtterance = null;
+            if (requestId === activeRequestId) {
+              toastHideTimer = setTimeout(hideSpeechToastNow, 800);
+            }
+          }
+        };
+
+        utterance.onend = cleanupFallback;
+        utterance.onerror = cleanupFallback;
+        fallbackSafetyTimer = setTimeout(cleanupFallback, estimatedMaxMs);
+
+        window.speechSynthesis.speak(utterance);
+      } catch (_) {
+        if (triggerEl) triggerEl.classList.remove('en-speaking');
+        if (activeSpeakingEl === triggerEl) activeSpeakingEl = null;
+        hideSpeechToastNow();
+      }
+    }
+
+    /**
+     * Unified click-to-pronounce entry point:
+     * - Fixed natural female voice at 1.0x speed.
+     * - Plays immediately and reliably without ever sticking on a loading message.
+     */
+    async function speakEnglish(rawText, triggerEl = null) {
+      const displayText = String(rawText || '').replace(/\s+/g, ' ').trim();
+      const spokenText = prepareSpokenEnglish(displayText);
+      if (!spokenText || !/[A-Za-z]{2,}/.test(spokenText)) return;
+
+      const audioCtx = unlockAudioContextSync();
+
+      stopAllAudio();
+      activeRequestId += 1;
+      const myRequestId = activeRequestId;
+
+      const cacheKey = spokenText.toLowerCase();
+
+      // 1. Instant 0ms playback from AudioBuffer cache
+      if (audioCtx && ttsAudioCache.has(cacheKey)) {
+        const started = playDecodedAudioBuffer(
+          audioCtx,
+          ttsAudioCache.get(cacheKey),
+          displayText,
+          triggerEl,
+          myRequestId
+        );
+        if (started) return;
+      }
+
+      // 2. If no runtime API key is available or Gemini TTS is unavailable/offline,
+      //    invoke natural female Web Speech SYNCHRONOUSLY inside the user tap gesture (100% iOS-safe!)
+      const hasValidKey = typeof apiKey === 'string' && apiKey.trim().length > 0;
+      if (!hasValidKey || geminiTtsUnavailable || !audioCtx || navigator.onLine === false) {
+        playFallbackFemaleSpeech(spokenText, displayText, triggerEl, myRequestId);
+        return;
+      }
+
+      // 3. When a runtime API key IS present: prime Web Speech synchronously for fallback, then fetch Gemini TTS
+      primeSpeechSynthesisSync();
+      if (triggerEl) {
+        activeSpeakingEl = triggerEl;
+        triggerEl.classList.add('en-speaking');
+      }
+      showSpeechToast('جاري تحميل النطق...', 0, TTS_FETCH_TIMEOUT_MS + 800);
+
+      try {
+        const inlineAudio = await fetchGeminiTtsAudio(spokenText, myRequestId);
+        if (myRequestId !== activeRequestId) return;
+
+        const audioBuffer = await decodeInlineAudioToBuffer(
+          audioCtx,
+          inlineAudio.data,
+          inlineAudio.mimeType
+        );
+        if (myRequestId !== activeRequestId) return;
+
+        ttsAudioCache.set(cacheKey, audioBuffer);
+
+        const started = playDecodedAudioBuffer(
+          audioCtx,
+          audioBuffer,
+          displayText,
+          triggerEl,
+          myRequestId
+        );
+        if (!started && myRequestId === activeRequestId) {
+          playFallbackFemaleSpeech(spokenText, displayText, triggerEl, myRequestId);
+        }
+      } catch (_) {
+        if (myRequestId !== activeRequestId) return;
+        if (triggerEl) {
+          triggerEl.classList.remove('en-speaking');
+        }
+        playFallbackFemaleSpeech(spokenText, displayText, triggerEl, myRequestId);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. SMART FULL-PHRASE ENGLISH GROUPING & DOM WALKER (NO UNDERLINES)
+     *    - Groups contiguous English words into ONE clickable phrase:
+     *      "Structured Data", "Quantitative Data", "Qualitative Data",
+     *      "Unstructured & Semi-structured Data", "Semi-structured Data",
+     *      "Data Lifecycle", "Power BI", "Power Query", "Convert to Table", "Order ID".
+     *    - Splits cleanly on Arabic text, commas, vs., /, •, parentheses, colons.
+     *    - Skips Excel cell coordinates (C2:C50, B2:B100, D2:D100), alphanumeric codes,
+     *      and snake_case identifiers while keeping functions (AVERAGE, COUNTIF, SUMIFS)
+     *      and terms (JSON, XML, API, Excel, SQL, Python) clickable.
+     *    - Zero lookbehind regexes for 100% Safari / iOS compatibility.
+     * =========================================================================
+     */
+    function findEnglishPhraseRanges(text) {
+      const tokenRegex = /[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*/g;
+      const validWords = [];
+      let match;
+
+      while ((match = tokenRegex.exec(text)) !== null) {
+        const raw = match[0];
+        // Pure English word (2+ letters, optional hyphenated letters, no digits/underscores, not standalone 'vs')
+        if (/^[A-Za-z]{2,}(?:-[A-Za-z]+)*$/.test(raw) && raw.toLowerCase() !== 'vs') {
+          validWords.push({
+            start: match.index,
+            end: match.index + raw.length,
+            text: raw,
+          });
+        }
+      }
+
+      if (validWords.length === 0) return [];
+
+      // Merge adjacent valid English words separated ONLY by spaces or ' & '
+      const phrases = [];
+      let current = { ...validWords[0] };
+
+      for (let i = 1; i < validWords.length; i++) {
+        const next = validWords[i];
+        const between = text.slice(current.end, next.start);
+        if (/^\s+$/.test(between) || /^\s+&\s+$/.test(between)) {
+          current.end = next.end;
+          current.text = text.slice(current.start, current.end);
+        } else {
+          phrases.push(current);
+          current = { ...next };
+        }
+      }
+      phrases.push(current);
+      return phrases;
+    }
+
+    function extractEnglishPhrases(text) {
+      return findEnglishPhraseRanges(String(text || '')).map((p) => p.text);
+    }
+
+    function enhanceEnglishPhrases(rootEl) {
+      if (!rootEl) return;
+
+      const textNodes = [];
+      const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !/[A-Za-z]{2,}/.test(node.nodeValue)) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          const parent = node.parentElement;
+          if (!parent) return NodeFilter.FILTER_REJECT;
+          if (
+            parent.closest(
+              'script, style, button, a, input, textarea, select, .en-speakable, .no-auto-speak'
+            )
+          ) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        },
+      });
+
+      let currentNode;
+      while ((currentNode = walker.nextNode())) {
+        textNodes.push(currentNode);
+      }
+
+      textNodes.forEach((textNode) => {
+        const content = textNode.nodeValue;
+        const ranges = findEnglishPhraseRanges(content);
+        if (ranges.length === 0) return;
+
+        const fragment = document.createDocumentFragment();
+        let lastIndex = 0;
+
+        ranges.forEach((range) => {
+          if (range.start > lastIndex) {
+            fragment.appendChild(document.createTextNode(content.slice(lastIndex, range.start)));
+          }
+
+          const span = document.createElement('span');
+          span.className = 'en-speakable';
+          span.setAttribute('dir', 'ltr');
+          span.setAttribute('role', 'button');
+          span.setAttribute('tabindex', '0');
+          span.setAttribute('data-speak', range.text);
+          span.setAttribute('aria-label', `نطق ${range.text}`);
+          span.textContent = range.text;
+          fragment.appendChild(span);
+
+          lastIndex = range.end;
+        });
+
+        if (lastIndex < content.length) {
+          fragment.appendChild(document.createTextNode(content.slice(lastIndex)));
+        }
+
+        if (textNode.parentNode) {
+          textNode.parentNode.replaceChild(fragment, textNode);
+        }
+      });
+    }
+
+    // Delegated click & keyboard listener for all .en-speakable elements across the page
+    document.addEventListener('click', (event) => {
+      const speakEl = event.target.closest('.en-speakable');
+      if (!speakEl) return;
+      const phrase = speakEl.getAttribute('data-speak') || speakEl.textContent;
+      if (phrase) {
+        speakEnglish(phrase, speakEl);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const speakEl = event.target.closest('.en-speakable');
+      if (!speakEl) return;
+      event.preventDefault();
+      const phrase = speakEl.getAttribute('data-speak') || speakEl.textContent;
+      if (phrase) {
+        speakEnglish(phrase, speakEl);
+      }
+    });
+
+    function speakOptionButton(event, encodedPhrase, btnEl) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
+      try {
+        const phrase = decodeURIComponent(encodedPhrase);
+        speakEnglish(phrase, btnEl);
+      } catch (_) {}
+    }
+
+    /**
+     * =========================================================================
+     * 8. TAB NAVIGATION & LIVE HEADER STATS
+     * =========================================================================
+     */
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      saveState();
+
+      document.querySelectorAll('.tab-section').forEach((sec) => {
+        sec.classList.add('hidden');
+      });
+
+      const targetSection = document.getElementById(`section-${tabName}`);
+      if (targetSection) {
+        targetSection.classList.remove('hidden');
+        targetSection.classList.remove('animate-fade-in');
+        void targetSection.offsetWidth;
+        targetSection.classList.add('animate-fade-in');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-tab') === tabName;
+        if (isSelected) {
+          btn.className =
+            'tab-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all cursor-pointer bg-white text-indigo-950 shadow-md';
+        } else {
+          btn.className =
+            'tab-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all cursor-pointer bg-indigo-800/60 text-indigo-100 hover:bg-indigo-700/80 border border-indigo-600/40';
+        }
+      });
+
+      if (tabName === 'errors') {
+        renderErrorLog();
+      }
+    }
+
+    function updateHeaderStats() {
+      let correctCount = 0;
+      QUIZ_QUESTIONS.forEach((q) => {
+        if (appState.answers[q.id] === q.correctIndex) {
+          correctCount += 1;
+        }
+      });
+
+      const activeErrorsCount = Object.keys(appState.errorLog).length;
+
+      document.getElementById('headerScore').textContent = `${correctCount} / ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('headerErrors').textContent = `${activeErrorsCount}`;
+      document.getElementById('errorBadge').textContent = `${activeErrorsCount}`;
+    }
+
+    /**
+     * =========================================================================
+     * 9. RENDERING: TAB 1 (TERMS), TAB 2 (EXPLORER), TAB 3 (DISCUSSIONS)
+     * =========================================================================
+     */
+    function renderTerms() {
+      const grid = document.getElementById('termsGrid');
+      grid.innerHTML = DAY_2_TERMS.map(
+        (item, idx) => `
+        <article class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 ${item.accentBorder} flex flex-col justify-between gap-4 hover:shadow-md transition">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-xl ${item.badgeClass} border flex items-center justify-center text-2xl shrink-0">
+                  ${item.emoji}
+                </span>
+                <div>
+                  <div class="text-xs font-bold text-slate-400">المصطلح ${idx + 1} من 4</div>
+                  <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
+                    <span>${item.arabicMeaning}</span>
+                    <span class="ltr-tag inline-block font-mono text-sm font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-lg mr-1.5 mt-1" dir="ltr">
+                      ${item.term}
+                    </span>
+                  </h3>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3 text-sm sm:text-base">
+              <div>
+                <div class="text-xs font-extrabold text-slate-500 mb-1">📌 الوصف:</div>
+                <p class="text-slate-700 leading-relaxed">${item.description}</p>
+              </div>
+
+              <div>
+                <div class="text-xs font-extrabold text-slate-500 mb-1">🎯 الفائدة العملية:</div>
+                <p class="text-slate-700 leading-relaxed">${item.benefit}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 text-slate-100 rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border border-slate-800">
+            <span class="text-amber-300 font-extrabold ml-1.5">🛠️ مثال من سطر واحد في الأداة:</span>
+            <span>${item.toolExample}</span>
+          </div>
+        </article>
+      `
+      ).join('');
+
+      enhanceEnglishPhrases(grid);
+    }
+
+    function renderExplorer() {
+      const stepper = document.getElementById('categoryStepper');
+      stepper.innerHTML = EXPLORER_CATEGORIES.map((cat) => {
+        const isCurrent = cat.id === appState.selectedCategory;
+        const btnStyle = isCurrent
+          ? 'bg-indigo-600 text-white border-indigo-700 shadow-md scale-[1.01]'
+          : 'bg-slate-50 hover:bg-indigo-50/70 text-slate-700 border-slate-200';
+
+        return `
+          <button
+            type="button"
+            onclick="selectCategory(${cat.id})"
+            class="p-3.5 rounded-xl border text-right transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${btnStyle}"
+          >
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-md ${isCurrent ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-700'}">
+                ${cat.id}
+              </span>
+              <span class="text-xl">${cat.emoji}</span>
+            </div>
+            <div class="font-extrabold text-sm leading-tight">${cat.nameAr}</div>
+            <div class="ltr-tag font-mono text-[11px] truncate ${isCurrent ? 'text-indigo-100' : 'text-slate-500'}" dir="ltr">
+              ${cat.nameEn}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const activeCat =
+        EXPLORER_CATEGORIES.find((c) => c.id === appState.selectedCategory) || EXPLORER_CATEGORIES[0];
+
+      const detailCard = document.getElementById('categoryDetailCard');
+      detailCard.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-indigo-200/60">
+          <div class="flex items-center gap-3">
+            <span class="w-12 h-12 rounded-2xl bg-white border border-indigo-200 flex items-center justify-center text-2xl shrink-0">
+              ${activeCat.emoji}
+            </span>
+            <div>
+              <div class="text-xs font-extrabold text-indigo-700">الفئة ${activeCat.id} من 4</div>
+              <h3 class="text-xl font-extrabold text-slate-900">
+                ${activeCat.nameAr}
+                <span class="ltr-tag font-mono text-sm text-slate-600 font-semibold mr-1" dir="ltr">(${activeCat.nameEn})</span>
+              </h3>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-indigo-100 text-indigo-900 border border-indigo-300 px-3 py-1 rounded-full self-start sm:self-auto">
+            <span>🔬</span>
+            <span>تصنيف وهيكلة البيانات</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 text-sm sm:text-base">
+          <div class="bg-white rounded-xl p-4 border border-slate-200/80">
+            <div class="text-xs font-extrabold text-indigo-700 mb-1.5">📖 ماذا يميّز هذا النوع أو الهيكل؟</div>
+            <p class="text-slate-700 leading-relaxed">${activeCat.summary}</p>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 border border-slate-200/80">
+            <div class="text-xs font-extrabold text-emerald-700 mb-1.5">💡 إرشاد عملي مهم:</div>
+            <p class="text-slate-700 leading-relaxed">${activeCat.practicalTip}</p>
+          </div>
+        </div>
+
+        <div class="mt-4 bg-slate-900 text-slate-100 rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed">
+          <span class="text-amber-300 font-extrabold ml-1.5">📌 مثال واقعي:</span>
+          <span>${activeCat.example}</span>
+        </div>
+      `;
+      enhanceEnglishPhrases(detailCard);
+
+      const banner = document.getElementById('sampleInspectorBanner');
+      if (appState.sampleIndex >= 0 && appState.sampleIndex < SAMPLE_CASES.length) {
+        const sample = SAMPLE_CASES[appState.sampleIndex];
+        banner.classList.remove('hidden');
+        banner.innerHTML = `
+          <div class="font-extrabold flex items-center gap-2 mb-1">
+            <span>🎲</span>
+            <span>${sample.title}</span>
+          </div>
+          <div class="font-bold text-indigo-900 mb-1">التصنيف: ${sample.classification}</div>
+          <p>${sample.guidance}</p>
+        `;
+        enhanceEnglishPhrases(banner);
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function selectCategory(idNum) {
+      appState.selectedCategory = idNum;
+      saveState();
+      renderExplorer();
+    }
+
+    function stepCategory(delta) {
+      const next = appState.selectedCategory + delta;
+      if (next < 1) {
+        appState.selectedCategory = EXPLORER_CATEGORIES.length;
+      } else if (next > EXPLORER_CATEGORIES.length) {
+        appState.selectedCategory = 1;
+      } else {
+        appState.selectedCategory = next;
+      }
+      saveState();
+      renderExplorer();
+    }
+
+    function cycleSampleCase() {
+      appState.sampleIndex = (appState.sampleIndex + 1) % SAMPLE_CASES.length;
+      appState.selectedCategory = SAMPLE_CASES[appState.sampleIndex].focusCategory;
+      saveState();
+      renderExplorer();
+    }
+
+    function toggleDiscussion(id) {
+      appState.revealedDiscussions[id] = !appState.revealedDiscussions[id];
+      saveState();
+      renderDiscussions();
+    }
+
+    function toggleAllDiscussions() {
+      const allOpen = DISCUSSION_QUESTIONS.every((item) => !!appState.revealedDiscussions[item.id]);
+      DISCUSSION_QUESTIONS.forEach((item) => {
+        appState.revealedDiscussions[item.id] = !allOpen;
+      });
+      saveState();
+      renderDiscussions();
+    }
+
+    function renderDiscussions() {
+      const container = document.getElementById('discussionContainer');
+      container.innerHTML = DISCUSSION_QUESTIONS.map((item) => {
+        const isOpen = !!appState.revealedDiscussions[item.id];
+        return `
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-extrabold px-3 py-1 rounded-lg">
+                ${item.badge}
+              </span>
+              <button
+                type="button"
+                onclick="toggleDiscussion('${item.id}')"
+                class="no-auto-speak inline-flex items-center gap-1.5 text-xs font-extrabold px-3.5 py-2 rounded-lg border transition cursor-pointer ${
+                  isOpen
+                    ? 'bg-emerald-600 text-white border-emerald-700'
+                    : 'bg-slate-100 hover:bg-indigo-50 text-slate-800 border-slate-300'
+                }"
+              >
+                <span>${isOpen ? '🙈 إخفاء الإجابة' : '💡 إظهار الإجابة النموذجية'}</span>
+              </button>
+            </div>
+
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed">
+              ${item.question}
+            </h3>
+
+            ${
+              isOpen
+                ? `
+              <div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-sm sm:text-base leading-relaxed space-y-2 animate-fade-in">
+                <div class="font-extrabold text-emerald-800">✅ الإجابة النموذجية:</div>
+                <p>${item.answer}</p>
+                <div class="pt-2 border-t border-emerald-200/70 text-xs sm:text-sm font-bold text-indigo-900">
+                  🎯 الخلاصة: ${item.takeaway}
+                </div>
+              </div>
+            `
+                : ''
+            }
+          </div>
+        `;
+      }).join('');
+
+      enhanceEnglishPhrases(container);
+    }
+
+    /**
+     * =========================================================================
+     * 10. RENDERING & GRADING: TAB 4 (10-QUESTION QUIZ WITH HIDDEN TOPIC BADGE)
+     * =========================================================================
+     */
+    function toggleHint(questionId) {
+      appState.revealedHints[questionId] = !appState.revealedHints[questionId];
+      saveState();
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+
+      container.innerHTML = QUIZ_QUESTIONS.map((q, index) => {
+        const selectedIdx = appState.answers[q.id];
+        const hasAnswered = typeof selectedIdx === 'number';
+        const isCorrect = hasAnswered && selectedIdx === q.correctIndex;
+        const isHintOpen = !!appState.revealedHints[q.id];
+
+        let cardBorder = 'border-slate-200/80';
+        if (hasAnswered) {
+          cardBorder = isCorrect ? 'border-emerald-400 bg-emerald-50/20' : 'border-rose-300 bg-rose-50/20';
+        }
+
+        const optionsHtml = q.options
+          .map((opt, optIdx) => {
+            const isChosen = selectedIdx === optIdx;
+            const isRightOption = q.correctIndex === optIdx;
+
+            let btnClass =
+              'bg-slate-50 hover:bg-indigo-50/70 border-slate-200 text-slate-800';
+
+            if (hasAnswered) {
+              if (isRightOption) {
+                btnClass =
+                  'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold ring-1 ring-emerald-500';
+              } else if (isChosen && !isRightOption) {
+                btnClass =
+                  'bg-rose-50 border-rose-500 text-rose-950 font-bold ring-1 ring-rose-500';
+              } else {
+                btnClass = 'bg-slate-50/70 border-slate-200 text-slate-500';
+              }
+            }
+
+            const statusMark = hasAnswered
+              ? isRightOption
+                ? '<span class="text-emerald-600 font-extrabold">✓</span>'
+                : isChosen
+                ? '<span class="text-rose-600 font-extrabold">✕</span>'
+                : ''
+              : '';
+
+            // Extract English phrases from the option to offer a discreet sibling speaker button
+            const optionEnglishPhrases = extractEnglishPhrases(opt);
+            const speakBtnHtml =
+              optionEnglishPhrases.length > 0
+                ? `<button
+                    type="button"
+                    onclick="speakOptionButton(event, '${encodeURIComponent(
+                      optionEnglishPhrases.join(', ')
+                    )}', this)"
+                    aria-label="نطق الكلمات الإنجليزية في الخيار ${optIdx + 1}"
+                    title="استماع للنطق الإنجليزي"
+                    class="option-speak-btn self-stretch"
+                  >🔊</button>`
+                : '';
+
+            return `
+              <div class="flex items-stretch gap-2">
+                <button
+                  type="button"
+                  onclick="handleAnswer('${q.id}', ${optIdx})"
+                  class="flex-1 text-right p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 text-sm sm:text-base ${btnClass}"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-white border border-slate-300 flex items-center justify-center text-xs font-extrabold text-slate-700 shrink-0">
+                      ${optIdx + 1}
+                    </span>
+                    <span class="leading-relaxed break-words">${opt}</span>
+                  </div>
+                  <span class="shrink-0 text-base">${statusMark}</span>
+                </button>
+                ${speakBtnHtml}
+              </div>
+            `;
+          })
+          .join('');
+
+        const hintBoxHtml = isHintOpen
+          ? `
+            <div class="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm leading-relaxed flex items-start gap-2.5 animate-fade-in">
+              <span class="text-base shrink-0">💡</span>
+              <div>
+                <span class="font-extrabold">تلميح:</span>
+                <span>${q.hint}</span>
+              </div>
+            </div>
+          `
+          : '';
+
+        // Strictly show topic badge ONLY AFTER the user has answered
+        const topicBadgeHtml = hasAnswered
+          ? `
+            <span class="ltr-tag font-mono text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg" dir="ltr">
+              ${q.topic}
+            </span>
+          `
+          : '';
+
+        const feedbackHtml = hasAnswered
+          ? `
+            <div class="mt-4 p-4 rounded-xl text-sm leading-relaxed border ${
+              isCorrect
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                : 'bg-rose-50 border-rose-200 text-rose-950'
+            }">
+              <div class="font-extrabold mb-1 flex items-center gap-2">
+                <span>${isCorrect ? '✅' : '❌'}</span>
+                <span>${isCorrect ? 'إجابة صحيحة!' : 'إجابة غير صحيحة — تم تسجيل السؤال في سجل الأخطاء'}</span>
+              </div>
+              <p>${q.explanation}</p>
+            </div>
+          `
+          : '';
+
+        return `
+          <div id="card-${q.id}" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border ${cardBorder} transition">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="bg-indigo-900 text-white text-xs sm:text-sm font-extrabold px-3 py-1 rounded-lg">
+                  السؤال ${index + 1}
+                </span>
+                <span class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-lg">
+                  ${q.typeLabel}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                ${topicBadgeHtml}
+                <button
+                  type="button"
+                  onclick="toggleHint('${q.id}')"
+                  aria-expanded="${isHintOpen}"
+                  class="no-auto-speak inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1.5 rounded-lg border transition cursor-pointer ${
+                    isHintOpen
+                      ? 'bg-amber-400 text-slate-950 border-amber-500 shadow-sm'
+                      : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300'
+                  }"
+                >
+                  <span>💡</span>
+                  <span>${isHintOpen ? 'إخفاء التلميح' : 'تلميح'}</span>
+                </button>
+              </div>
+            </div>
+
+            ${hintBoxHtml}
+
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-4">
+              ${q.prompt}
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${optionsHtml}
+            </div>
+
+            ${feedbackHtml}
+          </div>
+        `;
+      }).join('');
+
+      enhanceEnglishPhrases(container);
+      renderQuizSummaryBanner();
+      updateHeaderStats();
+    }
+
+    function handleAnswer(questionId, selectedIndex) {
+      const question = QUIZ_QUESTIONS.find((q) => q.id === questionId);
+      if (!question) return;
+
+      appState.answers[questionId] = selectedIndex;
+
+      if (selectedIndex === question.correctIndex) {
+        if (appState.errorLog[questionId]) {
+          delete appState.errorLog[questionId];
+        }
+      } else {
+        const prev = appState.errorLog[questionId];
+        appState.errorLog[questionId] = {
+          questionId,
+          wrongCount: prev ? prev.wrongCount + 1 : 1,
+          lastWrongAnswer: question.options[selectedIndex],
+          lastUpdated: new Date().toLocaleTimeString('ar-SA', {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        };
+      }
+
+      saveState();
+      renderQuiz();
+      renderErrorLog();
+    }
+
+    function renderQuizSummaryBanner() {
+      const banner = document.getElementById('quizScoreBanner');
+      const answeredKeys = Object.keys(appState.answers);
+
+      if (answeredKeys.length === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      let correctCount = 0;
+      QUIZ_QUESTIONS.forEach((q) => {
+        if (appState.answers[q.id] === q.correctIndex) {
+          correctCount += 1;
+        }
+      });
+
+      const total = QUIZ_QUESTIONS.length;
+      const percentage = Math.round((correctCount / total) * 100);
+      const isComplete = answeredKeys.length === total;
+
+      let toneClass = 'border-indigo-200 bg-indigo-50/50 text-slate-900';
+      let headline = `تقدمك الحالي: ${correctCount} من ${total} (${percentage}%)`;
+      let subtext = `أجبت عن ${answeredKeys.length} من أصل ${total} أسئلة. أكمل بقية الأسئلة لمعرفة نتيجتك النهائية.`;
+
+      if (isComplete && percentage >= 80) {
+        toneClass = 'border-emerald-300 bg-emerald-50/70 text-emerald-950';
+        headline = `ممتاز! نتيجتك النهائية: ${correctCount} من ${total} (${percentage}%) 🎉`;
+        subtext = 'أظهرت فهماً قوياً لمفاهيم اليوم الثاني. راجع أي سؤال مسجّل في سجل الأخطاء لتثبيت الإتقان بنسبة 100%.';
+      } else if (isComplete) {
+        toneClass = 'border-amber-300 bg-amber-50/80 text-amber-950';
+        headline = `نتيجتك: ${correctCount} من ${total} (${percentage}%) 💪`;
+        subtext = 'تم تسجيل الأسئلة التي تحتاج إلى مراجعة في تبويب «سجل الأخطاء المتكررة» ويمكنك إعادة المحاولة عليها فوراً.';
+      }
+
+      banner.className = `rounded-2xl p-5 sm:p-6 border shadow-sm ${toneClass} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4`;
+      banner.innerHTML = `
+        <div>
+          <div class="text-lg sm:text-xl font-extrabold">${headline}</div>
+          <p class="text-sm mt-1 opacity-90">${subtext}</p>
+        </div>
+        ${
+          Object.keys(appState.errorLog).length > 0
+            ? `<button
+                type="button"
+                onclick="switchTab('errors')"
+                class="no-auto-speak px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm transition cursor-pointer shrink-0"
+              >
+                مراجعة الأخطاء (${Object.keys(appState.errorLog).length}) ⬅️
+              </button>`
+            : ''
+        }
+      `;
+      banner.classList.remove('hidden');
+    }
+
+    function resetQuiz() {
+      appState.answers = {};
+      appState.errorLog = {};
+      appState.revealedHints = {};
+      saveState();
+      renderQuiz();
+      renderErrorLog();
+    }
+
+    /**
+     * =========================================================================
+     * 11. RENDERING & RETRY: TAB 5 (AUTOMATIC ERROR LOG)
+     * =========================================================================
+     */
+    function renderErrorLog() {
+      const container = document.getElementById('errorLogContainer');
+      const errorEntries = Object.values(appState.errorLog);
+
+      if (errorEntries.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80 shadow-sm">
+            <div class="text-4xl mb-3">🌟</div>
+            <h3 class="text-lg font-extrabold text-slate-900">سجل الأخطاء فارغ حالياً</h3>
+            <p class="text-slate-600 text-sm mt-1 max-w-md mx-auto">
+              عند إجابتك بشكل غير صحيح على أي سؤال في «اختبار اليوم الثاني»، سيظهر هنا تلقائياً مع إمكانية إعادة المحاولة وتصحيح المفهوم.
+            </p>
+            <button
+              type="button"
+              onclick="switchTab('quiz')"
+              class="no-auto-speak mt-4 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition cursor-pointer"
+            >
+              الانتقال إلى الاختبار 📝
+            </button>
+          </div>
+        `;
+        updateHeaderStats();
+        return;
+      }
+
+      container.innerHTML = errorEntries
+        .map((entry) => {
+          const q = QUIZ_QUESTIONS.find((item) => item.id === entry.questionId);
+          if (!q) return '';
+
+          const qNumber = QUIZ_QUESTIONS.findIndex((item) => item.id === q.id) + 1;
+
+          const retryButtonsHtml = q.options
+            .map((opt, idx) => {
+              const optionEnglishPhrases = extractEnglishPhrases(opt);
+              const speakBtnHtml =
+                optionEnglishPhrases.length > 0
+                  ? `<button
+                      type="button"
+                      onclick="speakOptionButton(event, '${encodeURIComponent(
+                        optionEnglishPhrases.join(', ')
+                      )}', this)"
+                      aria-label="نطق الكلمات الإنجليزية في الخيار ${idx + 1}"
+                      title="استماع للنطق الإنجليزي"
+                      class="option-speak-btn self-stretch"
+                    >🔊</button>`
+                  : '';
+
+              return `
+                <div class="flex items-stretch gap-2">
+                  <button
+                    type="button"
+                    onclick="retryErrorQuestion('${q.id}', ${idx})"
+                    class="flex-1 text-right px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-950 hover:text-white border border-indigo-200 font-bold text-xs sm:text-sm transition cursor-pointer"
+                  >
+                    ${idx + 1}. ${opt}
+                  </button>
+                  ${speakBtnHtml}
+                </div>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-rose-200 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="bg-rose-100 text-rose-800 border border-rose-200 text-xs font-extrabold px-3 py-1 rounded-lg">
+                    السؤال ${qNumber}
+                  </span>
+                  <span class="ltr-tag font-mono text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg" dir="ltr">
+                    ${q.topic}
+                  </span>
+                </div>
+                <div class="text-xs font-bold text-slate-500">
+                  عدد مرات الخطأ: <span class="text-rose-700 font-extrabold">${entry.wrongCount}</span> • آخر تحديث: ${entry.lastUpdated}
+                </div>
+              </div>
+
+              <p class="font-bold text-slate-900 text-sm sm:text-base leading-relaxed">
+                ${q.prompt}
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-950">
+                  <span class="font-extrabold">إجابتك السابقة:</span> ${entry.lastWrongAnswer}
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+                  <span class="font-extrabold">الإجابة الصحيحة:</span> ${q.options[q.correctIndex]}
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <span class="font-extrabold text-slate-900">التوضيح:</span> ${q.explanation}
+              </div>
+
+              <div class="space-y-2 pt-1">
+                <div class="text-xs font-extrabold text-indigo-800">🔁 أعد المحاولة الآن لاختيار الإجابة الصحيحة:</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${retryButtonsHtml}
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      enhanceEnglishPhrases(container);
+      updateHeaderStats();
+    }
+
+    function retryErrorQuestion(questionId, chosenIdx) {
+      handleAnswer(questionId, chosenIdx);
+      renderQuiz();
+      renderErrorLog();
+    }
+
+    function clearErrorLog() {
+      appState.errorLog = {};
+      saveState();
+      renderErrorLog();
+      renderQuizSummaryBanner();
+    }
+
+    /**
+     * =========================================================================
+     * 12. INITIALIZATION
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderTerms();
+      renderExplorer();
+      renderDiscussions();
+      renderQuiz();
+      renderErrorLog();
+
+      // Enhance static page regions (header description, tab intro, integration strip, footer)
+      enhanceEnglishPhrases(document.getElementById('headerDescription'));
+      enhanceEnglishPhrases(document.getElementById('integrationStrip'));
+      enhanceEnglishPhrases(document.getElementById('pageFooter'));
+      enhanceEnglishPhrases(document.querySelector('#section-terms > div:first-child'));
+      enhanceEnglishPhrases(document.querySelector('#section-errors > div:first-child'));
+
+      switchTab(appState.activeTab || 'terms');
+      updateHeaderStats();
+    });
+  </script>
+</body>
+</html>
