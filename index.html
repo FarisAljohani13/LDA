@@ -105,11 +105,11 @@
           <div class="flex flex-wrap items-center gap-2.5 pt-1">
             <a
               id="latestLessonBtn"
-              href="Day2.html"
+              href="Day4.html"
               class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm px-5 py-2.5 rounded-xl transition shadow-md cursor-pointer"
             >
               <span>⚡</span>
-              <span id="latestLessonBtnText">انتقل لأحدث درس متاح (اليوم 2)</span>
+              <span id="latestLessonBtnText">انتقل لأحدث درس متاح (اليوم 4)</span>
               <span>⬅️</span>
             </a>
 
@@ -134,7 +134,7 @@
 
         <!-- Live Learner Progress Card -->
         <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 w-full lg:w-80 shrink-0 space-y-4">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-indigo-200">تقدّمك المحفوظ على هذا الجهاز</span>
             <span id="progressPercentBadge" class="text-xs font-extrabold bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
               0%
@@ -156,7 +156,7 @@
             </div>
             <div class="bg-slate-950/30 rounded-xl p-2 border border-white/10">
               <div class="text-[10px] text-indigo-200">المتاحة</div>
-              <div id="statAvailable" class="text-sm sm:text-base font-extrabold text-sky-300">2</div>
+              <div id="statAvailable" class="text-sm sm:text-base font-extrabold text-sky-300">4</div>
             </div>
             <div class="bg-slate-950/30 rounded-xl p-2 border border-white/10">
               <div class="text-[10px] text-indigo-200">أنهيت</div>
@@ -164,8 +164,13 @@
             </div>
             <div class="bg-slate-950/30 rounded-xl p-2 border border-white/10">
               <div class="text-[10px] text-indigo-200">نقاطك</div>
-              <div id="statTotalScore" class="text-sm sm:text-base font-extrabold text-amber-300">0/20</div>
+              <div id="statTotalScore" class="text-sm sm:text-base font-extrabold text-amber-300">0/40</div>
             </div>
+          </div>
+
+          <div id="autoSyncStatus" class="text-[11px] text-indigo-200/90 flex items-center justify-center gap-1.5 pt-0.5">
+            <span>🔄</span>
+            <span>فحص تلقائي للدروس المرفوعة مفعّل</span>
           </div>
         </div>
       </div>
@@ -239,29 +244,8 @@
 
     <!-- ==================== FINAL CAPSTONE & CERTIFICATIONS ROADMAP ==================== -->
     <section id="roadmap-footer-section" class="space-y-5 pt-4 border-t border-slate-200">
-      <!-- Capstone Card -->
-      <div class="bg-gradient-to-l from-indigo-950 via-slate-900 to-indigo-950 text-white rounded-2xl p-6 sm:p-7 shadow-md border border-indigo-800/70 flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div class="space-y-2 max-w-2xl">
-          <div class="inline-flex items-center gap-2 text-xs font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full">
-            <span>🎓</span>
-            <span>المرحلة الختامية (بعد إتمام الـ 30 يوماً)</span>
-          </div>
-          <h2 class="text-xl sm:text-2xl font-extrabold">
-            المشروع الختامي (Portfolio) ومحاكاة اختبار <span class="ltr-tag font-mono text-amber-300" dir="ltr">PL-300</span>
-          </h2>
-          <p class="text-indigo-200 text-sm leading-relaxed">
-            بناء مشروع تحليل بيانات وذكاء أعمال متكامل جاهز للعرض في ملف أعمالك الشخصي، متبوعاً بجلسة محاكاة لأسئلة دراسات الحالة (<span class="ltr-tag font-mono text-white" dir="ltr">Case Studies</span>) لاختبار <span class="ltr-tag font-mono text-white" dir="ltr">Microsoft PL-300</span>.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onclick="showToast('🎓 تُفتح المرحلة الختامية (Capstone.html) بعد إكمال الأسابيع الستة!')"
-          class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-extrabold text-sm transition cursor-pointer shrink-0"
-        >
-          🔒 قريباً بعد الأسبوع 6
-        </button>
-      </div>
+      <!-- Dynamic Capstone Card (Auto-unlocks when Capstone.html is uploaded) -->
+      <div id="capstoneCardContainer"></div>
 
       <!-- Certifications Roadmap (4 Stages) -->
       <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
@@ -339,12 +323,17 @@
     /**
      * =========================================================================
      * 1. COMPLETE 6-WEEK CURRICULUM (30 LEARNING DAYS = 120 TERMS)
-     *    - Exact match to the approved study plan ("تعلم تحليل البيانات")
-     *    - Naming convention: Day1.html, Day2.html, ..., Day30.html
-     *    - Weekly assessments: Week1_Exam.html & Week1_Lab.html ... Week6
-     *    - To publish any new day: upload DayX.html and flip status to 'available'
+     *    - AUTO-DISCOVERY ENABLED:
+     *      Just upload DayX.html, WeekX_Exam.html, WeekX_Lab.html, or Capstone.html
+     *      to the same GitHub repository folder and this index automatically detects
+     *      and unlocks them without editing index.html again!
      * =========================================================================
      */
+    const CAPSTONE_META = {
+      file: 'Capstone.html',
+      status: 'coming_soon',
+    };
+
     const WEEKS_META = {
       1: {
         title: 'الأسبوع 1: التأسيس، أنواع البيانات، جودتها، والإحصاء الوصفي',
@@ -462,22 +451,24 @@
         day: 3,
         week: 1,
         file: 'Day3.html',
-        status: 'coming_soon',
+        status: 'available',
         title: 'جودة البيانات',
         summary: 'أبعاد جودة البيانات الأساسية لضمان موثوقية التقارير قبل التحليل والنمذجة.',
         terms: ['Accuracy', 'Completeness', 'Consistency', 'Validity & Uniqueness'],
         storageKeys: ['da_bi_day3_v1', 'da_bi_day3_v2'],
+        correctAnswers: { q1: 0, q2: 1, q3: 2, q4: 1, q5: 0, q6: 0, q7: 1, q8: 1, q9: 2, q10: 0 },
         totalQuestions: 10,
       },
       {
         day: 4,
         week: 1,
         file: 'Day4.html',
-        status: 'coming_soon',
+        status: 'available',
         title: 'الإحصاء الوصفي',
         summary: 'مقاييس النزعة المركزية وتشتت البيانات لاختيار المقياس الأدق عند وجود قيم متطرفة.',
         terms: ['Mean', 'Median', 'Mode', 'Standard Deviation'],
         storageKeys: ['da_bi_day4_v1', 'da_bi_day4_v2'],
+        correctAnswers: { q1: 1, q2: 1, q3: 2, q4: 1, q5: 0, q6: 0, q7: 1, q8: 0, q9: 1, q10: 0 },
         totalQuestions: 10,
       },
       {
@@ -780,7 +771,133 @@
 
     /**
      * =========================================================================
-     * 2. STATE & LOCALSTORAGE PROGRESS SYNC
+     * 2. AUTOMATIC REPOSITORY FILE DISCOVERY (GITHUB PAGES / HTTP SERVER)
+     *    - Checks Day1.html..Day30.html, Week1_Exam.html..Week6_Exam.html,
+     *      Week1_Lab.html..Week6_Lab.html, and Capstone.html automatically.
+     *    - Uses lightweight HEAD requests with controlled concurrency.
+     *    - Safe fallback: if opened offline or via file:// or isolated preview,
+     *      keeps the baseline defaults without breaking.
+     * =========================================================================
+     */
+    let autoSyncInProgress = false;
+
+    async function checkFileExists(filename) {
+      try {
+        const res = await fetch(filename, { method: 'HEAD', cache: 'no-cache' });
+        if (res.ok) return true;
+        if (res.status === 405) {
+          const getRes = await fetch(filename, { method: 'GET', cache: 'no-cache' });
+          return getRes.ok;
+        }
+        return false;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function runWithConcurrency(items, workerFn, concurrency = 8) {
+      const results = new Array(items.length);
+      let cursor = 0;
+
+      async function worker() {
+        while (cursor < items.length) {
+          const idx = cursor++;
+          results[idx] = await workerFn(items[idx], idx);
+        }
+      }
+
+      const workers = [];
+      const limit = Math.min(concurrency, items.length);
+      for (let i = 0; i < limit; i++) {
+        workers.push(worker());
+      }
+      await Promise.all(workers);
+      return results;
+    }
+
+    function setSyncStatusText(icon, text) {
+      const el = document.getElementById('autoSyncStatus');
+      if (!el) return;
+      el.innerHTML = `<span>${icon}</span><span>${text}</span>`;
+    }
+
+    async function autoDiscoverFiles() {
+      if (autoSyncInProgress) return;
+
+      const isHttpHost =
+        window.location.protocol === 'http:' || window.location.protocol === 'https:';
+      if (!isHttpHost) {
+        setSyncStatusText('💻', 'وضع محلي — التحديث التلقائي يعمل تلقائياً على الموقع');
+        return;
+      }
+
+      autoSyncInProgress = true;
+      setSyncStatusText('🔄', 'جاري فحص الدروس والاختبارات المرفوعة...');
+
+      try {
+        // Build list of all target files in the repository
+        const targets = [];
+
+        LESSONS.forEach((lesson) => {
+          targets.push({ kind: 'lesson', ref: lesson, file: lesson.file });
+        });
+
+        Object.keys(WEEKS_META).forEach((wKey) => {
+          const meta = WEEKS_META[wKey];
+          targets.push({ kind: 'exam', ref: meta, file: meta.examFile });
+          targets.push({ kind: 'lab', ref: meta, file: meta.labFile });
+        });
+
+        targets.push({ kind: 'capstone', ref: CAPSTONE_META, file: CAPSTONE_META.file });
+
+        const checkResults = await runWithConcurrency(
+          targets,
+          async (target) => ({
+            target,
+            exists: await checkFileExists(target.file),
+          }),
+          8
+        );
+
+        // Safety check: confirm at least one real file responded OK so isolated sandboxes don't lock baseline lessons
+        const anyFileFound = checkResults.some((item) => item && item.exists === true);
+        if (!anyFileFound) {
+          setSyncStatusText('⚡', 'وضع المعاينة — التحديث التلقائي يعمل فور النشر');
+          return;
+        }
+
+        let detectedCount = 0;
+        checkResults.forEach((item) => {
+          if (!item || item.exists === null) return;
+          const nextStatus = item.exists ? 'available' : 'coming_soon';
+          if (item.exists) detectedCount += 1;
+
+          if (item.target.kind === 'lesson') {
+            item.target.ref.status = nextStatus;
+          } else if (item.target.kind === 'exam') {
+            item.target.ref.examStatus = nextStatus;
+          } else if (item.target.kind === 'lab') {
+            item.target.ref.labStatus = nextStatus;
+          } else if (item.target.kind === 'capstone') {
+            item.target.ref.status = nextStatus;
+          }
+        });
+
+        updateDashboard();
+        renderFilters();
+        renderDirectory();
+        renderCapstoneSection();
+        setSyncStatusText('✅', `تمت المزامنة تلقائياً (${detectedCount} ملفات مرفوعة)`);
+      } catch (_) {
+        setSyncStatusText('⚡', 'تم تحميل الفهرس بالوضع الافتراضي');
+      } finally {
+        autoSyncInProgress = false;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. STATE & LOCALSTORAGE PROGRESS SYNC
      * =========================================================================
      */
     let currentFilter = 'all';
@@ -799,7 +916,9 @@
           if (answeredKeys.length === 0) continue;
 
           let correctCount = 0;
-          if (lesson.correctAnswers) {
+          if (typeof parsed.correctCount === 'number') {
+            correctCount = parsed.correctCount;
+          } else if (lesson.correctAnswers) {
             answeredKeys.forEach((qId) => {
               if (answers[qId] === lesson.correctAnswers[qId]) {
                 correctCount += 1;
@@ -832,7 +951,7 @@
 
     /**
      * =========================================================================
-     * 3. TOAST & CLIPBOARD SHARE HELPERS
+     * 4. TOAST & CLIPBOARD SHARE HELPERS
      * =========================================================================
      */
     let toastTimer = null;
@@ -902,7 +1021,7 @@
 
     /**
      * =========================================================================
-     * 4. NATURAL FEMALE ENGLISH PRONUNCIATION (0.85x, ZERO UNDERLINES)
+     * 5. NATURAL FEMALE ENGLISH PRONUNCIATION (0.85x, ZERO UNDERLINES)
      * =========================================================================
      */
     const FIXED_SPEECH_RATE = 0.85;
@@ -1029,7 +1148,7 @@
 
     /**
      * =========================================================================
-     * 5. RENDERING DASHBOARD, FILTERS & FULL 6-WEEK DIRECTORY
+     * 6. RENDERING DASHBOARD, FILTERS, FULL 6-WEEK DIRECTORY & CAPSTONE
      * =========================================================================
      */
     function updateDashboard() {
@@ -1142,6 +1261,48 @@
       }
 
       return true;
+    }
+
+    function renderCapstoneSection() {
+      const container = document.getElementById('capstoneCardContainer');
+      if (!container) return;
+
+      const isOpen = CAPSTONE_META.status === 'available';
+
+      const actionButtonHtml = isOpen
+        ? `<a
+            href="${CAPSTONE_META.file}"
+            class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shadow-md shrink-0 inline-flex items-center gap-2"
+          >
+            <span>🚀</span>
+            <span>ابدأ المشروع الختامي الآن</span>
+            <span>⬅️</span>
+          </a>`
+        : `<button
+            type="button"
+            onclick="showToast('🎓 تُفتح المرحلة الختامية (${CAPSTONE_META.file}) فور رفعها بعد الأسبوع 6!')"
+            class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-extrabold text-sm transition cursor-pointer shrink-0"
+          >
+            🔒 قريباً بعد الأسبوع 6
+          </button>`;
+
+      container.innerHTML = `
+        <div class="bg-gradient-to-l from-indigo-950 via-slate-900 to-indigo-950 text-white rounded-2xl p-6 sm:p-7 shadow-md border border-indigo-800/70 flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 text-xs font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full">
+              <span>🎓</span>
+              <span>المرحلة الختامية (بعد إتمام الـ 30 يوماً) • <span class="ltr-tag font-mono" dir="ltr">${CAPSTONE_META.file}</span></span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold">
+              المشروع الختامي (Portfolio) ومحاكاة اختبار <span class="ltr-tag font-mono text-amber-300" dir="ltr">PL-300</span>
+            </h2>
+            <p class="text-indigo-200 text-sm leading-relaxed">
+              بناء مشروع تحليل بيانات وذكاء أعمال متكامل جاهز للعرض في ملف أعمالك الشخصي، متبوعاً بجلسة محاكاة لأسئلة دراسات الحالة (<span class="ltr-tag font-mono text-white" dir="ltr">Case Studies</span>) لاختبار <span class="ltr-tag font-mono text-white" dir="ltr">Microsoft PL-300</span>.
+            </p>
+          </div>
+          ${actionButtonHtml}
+        </div>
+      `;
     }
 
     function renderDirectory() {
@@ -1306,23 +1467,29 @@
             .join('');
 
           // Weekly Day 6 (30-Q Exam) & Day 7 (Practical Lab) Milestones Bar
-          const showMilestones = currentFilter !== 'available' && !currentQuery;
+          const showMilestones =
+            !currentQuery &&
+            (currentFilter !== 'available' ||
+              meta.examStatus === 'available' ||
+              meta.labStatus === 'available');
+
           const milestonesHtml = showMilestones
             ? `
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                 ${
                   meta.examStatus === 'available'
-                    ? `<a href="${meta.examFile}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-950 transition">
+                    ? `<a href="${meta.examFile}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-950 transition shadow-sm">
                         <div class="flex items-center gap-2.5">
                           <span class="text-lg">📝</span>
                           <div>
-                            <div class="text-xs font-extrabold text-indigo-700">تقييم الأسبوع ${weekNum} — اليوم 6</div>
+                            <div class="text-xs font-extrabold text-indigo-700">تقييم الأسبوع ${weekNum} — اليوم 6 • <span class="ltr-tag font-mono" dir="ltr">${meta.examFile}</span></div>
                             <div class="text-sm font-bold">${meta.examTitle}</div>
                           </div>
                         </div>
                         <span class="text-xs font-extrabold bg-indigo-600 text-white px-3 py-1.5 rounded-lg shrink-0">ابدأ ⬅️</span>
                       </a>`
-                    : `<button type="button" onclick="notifyComingSoon('${meta.examTitle}')" class="text-right flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 border border-dashed border-slate-300 text-slate-600 transition cursor-pointer">
+                    : currentFilter !== 'available'
+                    ? `<button type="button" onclick="notifyComingSoon('${meta.examTitle} (${meta.examFile})')" class="text-right flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 border border-dashed border-slate-300 text-slate-600 transition cursor-pointer">
                         <div class="flex items-center gap-2.5">
                           <span class="text-lg opacity-80">📝</span>
                           <div>
@@ -1332,21 +1499,23 @@
                         </div>
                         <span class="text-xs font-bold bg-white border border-slate-200 text-slate-500 px-2.5 py-1 rounded-lg shrink-0">قريباً</span>
                       </button>`
+                    : ''
                 }
 
                 ${
                   meta.labStatus === 'available'
-                    ? `<a href="${meta.labFile}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 transition">
+                    ? `<a href="${meta.labFile}" class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 transition shadow-sm">
                         <div class="flex items-center gap-2.5">
                           <span class="text-lg">🛠️</span>
                           <div>
-                            <div class="text-xs font-extrabold text-emerald-700">تطبيق الأسبوع ${weekNum} — اليوم 7</div>
+                            <div class="text-xs font-extrabold text-emerald-700">تطبيق الأسبوع ${weekNum} — اليوم 7 • <span class="ltr-tag font-mono" dir="ltr">${meta.labFile}</span></div>
                             <div class="text-sm font-bold">${meta.labTitle}</div>
                           </div>
                         </div>
                         <span class="text-xs font-extrabold bg-emerald-600 text-white px-3 py-1.5 rounded-lg shrink-0">طبّق ⬅️</span>
                       </a>`
-                    : `<button type="button" onclick="notifyComingSoon('${meta.labTitle}')" class="text-right flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 border border-dashed border-slate-300 text-slate-600 transition cursor-pointer">
+                    : currentFilter !== 'available'
+                    ? `<button type="button" onclick="notifyComingSoon('${meta.labTitle} (${meta.labFile})')" class="text-right flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 border border-dashed border-slate-300 text-slate-600 transition cursor-pointer">
                         <div class="flex items-center gap-2.5">
                           <span class="text-lg opacity-80">🛠️</span>
                           <div>
@@ -1356,6 +1525,7 @@
                         </div>
                         <span class="text-xs font-bold bg-white border border-slate-200 text-slate-500 px-2.5 py-1 rounded-lg shrink-0">قريباً</span>
                       </button>`
+                    : ''
                 }
               </div>
             `
@@ -1401,10 +1571,16 @@
       updateDashboard();
       renderFilters();
       renderDirectory();
+      renderCapstoneSection();
+      autoDiscoverFiles();
     }
 
     window.addEventListener('DOMContentLoaded', initPage);
-    window.addEventListener('pageshow', initPage);
+    window.addEventListener('pageshow', () => {
+      updateDashboard();
+      renderDirectory();
+      renderCapstoneSection();
+    });
   </script>
 </body>
 </html>
