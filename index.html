@@ -4,14 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>منصة LDA — الفهرس الشامل للخطة الدراسية (6 أسابيع • 30 يوماً)</title>
+  <!-- LDA Branded Browser Tab Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23312e81'/%3E%3Cstop offset='55%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='16' y='13' width='7' height='10' rx='2' fill='%23ffffff' fill-opacity='0.45'/%3E%3Crect x='28.5' y='9' width='7' height='14' rx='2' fill='%23ffffff' fill-opacity='0.75'/%3E%3Crect x='41' y='6' width='7' height='17' rx='2' fill='%23fbbf24'/%3E%3Ctext x='32' y='50' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='23' letter-spacing='1' fill='%23ffffff'%3ELDA%3C/text%3E%3C/svg%3E" />
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Load Google Fonts: Cairo (Arabic) & Inter (English / Terms) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!-- Apply saved or system dark mode before first paint to prevent flash -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('lda_theme_mode');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -77,20 +92,178 @@
       transform: translate(-50%, 0);
       pointer-events: auto;
     }
+
+    /* ==================== UNIFIED LDA DARK MODE SYSTEM ==================== */
+    html.dark body {
+      background-color: #020617;
+      color: #e2e8f0;
+    }
+    html.dark .bg-white,
+    html.dark .bg-white\/80 {
+      background-color: #0f172a !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-100,
+    html.dark .bg-slate-100\/80 {
+      background-color: #1e293b !important;
+    }
+    html.dark .bg-slate-200,
+    html.dark .hover\:bg-slate-200:hover,
+    html.dark .hover\:bg-slate-200\/70:hover {
+      background-color: #334155 !important;
+    }
+    html.dark .bg-indigo-50,
+    html.dark .bg-indigo-50\/70,
+    html.dark .hover\:bg-indigo-50:hover {
+      background-color: rgba(79, 70, 229, 0.16) !important;
+    }
+    html.dark .bg-indigo-100,
+    html.dark .hover\:bg-indigo-100:hover {
+      background-color: rgba(79, 70, 229, 0.25) !important;
+    }
+    html.dark .bg-sky-50,
+    html.dark .bg-sky-50\/70,
+    html.dark .bg-sky-100 {
+      background-color: rgba(14, 165, 233, 0.16) !important;
+    }
+    html.dark .bg-teal-100 {
+      background-color: rgba(20, 184, 166, 0.18) !important;
+    }
+    html.dark .bg-violet-100 {
+      background-color: rgba(139, 92, 246, 0.18) !important;
+    }
+    html.dark .bg-emerald-50,
+    html.dark .bg-emerald-50\/70,
+    html.dark .bg-emerald-100,
+    html.dark .hover\:bg-emerald-100:hover {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+    }
+    html.dark .bg-amber-50,
+    html.dark .bg-amber-50\/80,
+    html.dark .bg-amber-100 {
+      background-color: rgba(245, 158, 11, 0.16) !important;
+    }
+    html.dark .bg-rose-50,
+    html.dark .bg-rose-100 {
+      background-color: rgba(244, 63, 94, 0.16) !important;
+    }
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-200\/90,
+    html.dark .border-slate-200\/75,
+    html.dark .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    html.dark .border-indigo-200,
+    html.dark .border-indigo-200\/80 {
+      border-color: rgba(99, 102, 241, 0.38) !important;
+    }
+    html.dark .border-sky-200 {
+      border-color: rgba(56, 189, 248, 0.35) !important;
+    }
+    html.dark .border-teal-200 {
+      border-color: rgba(45, 212, 191, 0.35) !important;
+    }
+    html.dark .border-violet-200 {
+      border-color: rgba(167, 139, 250, 0.35) !important;
+    }
+    html.dark .border-emerald-200 {
+      border-color: rgba(16, 185, 129, 0.4) !important;
+    }
+    html.dark .border-amber-300 {
+      border-color: rgba(245, 158, 11, 0.4) !important;
+    }
+    html.dark .border-rose-200 {
+      border-color: rgba(244, 63, 94, 0.4) !important;
+    }
+    html.dark .text-slate-900 {
+      color: #f8fafc !important;
+    }
+    html.dark .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    html.dark .text-slate-700 {
+      color: #cbd5e1 !important;
+    }
+    html.dark .text-slate-600,
+    html.dark .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+    html.dark .text-slate-400 {
+      color: #64748b !important;
+    }
+    html.dark .text-indigo-950,
+    html.dark .text-indigo-900,
+    html.dark .text-indigo-800,
+    html.dark .text-indigo-700 {
+      color: #a5b4fc !important;
+    }
+    html.dark .text-sky-900,
+    html.dark .text-sky-800,
+    html.dark .text-sky-700 {
+      color: #7dd3fc !important;
+    }
+    html.dark .text-teal-900 {
+      color: #5eead4 !important;
+    }
+    html.dark .text-violet-900 {
+      color: #c4b5fd !important;
+    }
+    html.dark .text-emerald-950,
+    html.dark .text-emerald-800,
+    html.dark .text-emerald-700 {
+      color: #6ee7b7 !important;
+    }
+    html.dark .text-amber-900 {
+      color: #fcd34d !important;
+    }
+    html.dark .text-rose-700,
+    html.dark .hover\:text-rose-900:hover {
+      color: #fda4af !important;
+    }
+    html.dark .bg-amber-400,
+    html.dark .bg-amber-400 * {
+      color: #020617 !important;
+    }
+    html.dark input[type="search"] {
+      background-color: #1e293b !important;
+      color: #f8fafc !important;
+      border-color: #475569 !important;
+    }
+    html.dark input[type="search"]::placeholder {
+      color: #94a3b8 !important;
+    }
+    html.dark footer {
+      background-color: #0f172a !important;
+      border-color: #1e293b !important;
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-600 selection:text-white min-h-screen flex flex-col overflow-x-hidden">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-600 selection:text-white min-h-screen flex flex-col overflow-x-hidden transition-colors duration-200">
   <!-- ==================== HERO HEADER & LIVE PROGRESS DASHBOARD ==================== -->
   <header class="bg-gradient-to-l from-indigo-950 via-indigo-900 to-slate-900 text-white shadow-lg border-b border-indigo-800/60">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <!-- Brand & Overview -->
         <div class="space-y-3 flex-1 min-w-0 max-w-2xl text-right">
-          <div class="inline-flex flex-wrap items-center gap-2 bg-indigo-800/70 border border-indigo-600/50 text-indigo-100 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full">
-            <span>📊</span>
-            <span class="ltr-tag font-mono text-amber-300" dir="ltr">LDA</span>
-            <span class="opacity-50">•</span>
-            <span>الخطة الكاملة: 6 أسابيع • 30 يوم تعلم • 120 مصطلحاً</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex flex-wrap items-center gap-2 bg-indigo-800/70 border border-indigo-600/50 text-indigo-100 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full">
+              <span>📊</span>
+              <span class="ltr-tag font-mono text-amber-300" dir="ltr">LDA</span>
+              <span class="opacity-50">•</span>
+              <span>الخطة الكاملة: 6 أسابيع • 30 يوم تعلم • 120 مصطلحاً</span>
+            </div>
+            <button
+              type="button"
+              id="themeToggleBtn"
+              onclick="toggleTheme()"
+              aria-label="تبديل الوضع الداكن والفاتح"
+              class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full transition cursor-pointer"
+            >
+              <span id="themeToggleIcon">🌙</span>
+              <span id="themeToggleLabel">الوضع الداكن</span>
+            </button>
           </div>
 
           <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-snug">
@@ -1568,6 +1741,7 @@
     }
 
     function initPage() {
+      updateThemeToggleUI();
       updateDashboard();
       renderFilters();
       renderDirectory();
@@ -1575,8 +1749,38 @@
       autoDiscoverFiles();
     }
 
+    /**
+     * =========================================================================
+     * 7. UNIFIED DARK / LIGHT MODE TOGGLE (SYNCED VIA localStorage)
+     * =========================================================================
+     */
+    const THEME_STORAGE_KEY = 'lda_theme_mode';
+
+    function updateThemeToggleUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const iconEl = document.getElementById('themeToggleIcon');
+      const labelEl = document.getElementById('themeToggleLabel');
+      if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+      if (labelEl) labelEl.textContent = isDark ? 'الوضع الفاتح' : 'الوضع الداكن';
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+      } catch (_) {}
+      updateThemeToggleUI();
+      showToast(isDark ? '🌙 تم تفعيل الوضع الداكن' : '☀️ تم تفعيل الوضع الفاتح', 1800);
+    }
+
     window.addEventListener('DOMContentLoaded', initPage);
     window.addEventListener('pageshow', () => {
+      try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        if (savedTheme === 'dark') document.documentElement.classList.add('dark');
+        else if (savedTheme === 'light') document.documentElement.classList.remove('dark');
+      } catch (_) {}
+      updateThemeToggleUI();
       updateDashboard();
       renderDirectory();
       renderCapstoneSection();
