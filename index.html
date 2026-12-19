@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W85KN65L"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>منصة LDA — الفهرس الشامل للخطة الدراسية (6 أسابيع • 30 يوماً)</title>
@@ -91,6 +97,13 @@
       opacity: 1;
       transform: translate(-50%, 0);
       pointer-events: auto;
+    }
+
+    /* Clean cross-browser select without dark native arrow */
+    #publicStatsPeriodSelect {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
     }
 
     /* ==================== UNIFIED LDA DARK MODE SYSTEM ==================== */
@@ -243,29 +256,140 @@
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-600 selection:text-white min-h-screen flex flex-col overflow-x-hidden transition-colors duration-200">
   <!-- ==================== HERO HEADER & LIVE PROGRESS DASHBOARD ==================== -->
   <header class="bg-gradient-to-l from-indigo-950 via-indigo-900 to-slate-900 text-white shadow-lg border-b border-indigo-800/60">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-7 sm:pt-6 sm:pb-9 space-y-5">
+      <!-- Top Utility Bar:
+           - Mobile: Row 1 = Full-width Brand Pill | Row 2 = Theme Toggle (Right) + Compact Stats Widget (Left)
+           - Desktop (lg+): Single clean row = Brand Pill + Theme Toggle (Right) + Compact Stats Widget (Far Left)
+      -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+        <!-- 1. Brand Pill -->
+        <div class="w-full lg:w-auto inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 bg-indigo-800/70 border border-indigo-600/50 text-indigo-100 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full">
+          <span>📊</span>
+          <span class="ltr-tag font-mono text-amber-300" dir="ltr">LDA</span>
+          <span class="opacity-50">•</span>
+          <span>الخطة الكاملة: 6 أسابيع • 30 يوم تعلم • 120 مصطلحاً</span>
+        </div>
+
+        <!-- 2. Theme Toggle Button (Aligned Right next to Stats on mobile; pushes Stats to far Left on desktop) -->
+        <button
+          type="button"
+          id="themeToggleBtn"
+          onclick="toggleTheme()"
+          aria-label="تبديل الوضع الداكن والفاتح"
+          class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full transition cursor-pointer shrink-0 lg:me-auto"
+        >
+          <span id="themeToggleIcon">🌙</span>
+          <span id="themeToggleLabel">الوضع الداكن</span>
+        </button>
+
+        <!-- 3. Compact Public Stats Widget (Top-Left in RTL) -->
+        <aside
+          id="publicStatsWidget"
+          aria-label="إحصائيات الزيارات وساعات التعلم"
+          class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-1.5 sm:p-2 shadow-sm shrink-0"
+        >
+          <!-- Single Period Dropdown Filter with Clear White Chevron -->
+          <div class="flex items-center gap-1.5 mb-1.5 px-0.5">
+            <span
+              id="publicStatsStatusDot"
+              title="حالة الاتصال بقاعدة الإحصائيات"
+              class="w-2 h-2 rounded-full bg-amber-400 shrink-0"
+            ></span>
+            <div class="relative flex-1">
+              <select
+                id="publicStatsPeriodSelect"
+                aria-label="اختيار الفترة الزمنية للإحصائيات"
+                onchange="setPublicStatsFilter(this.value)"
+                class="w-full bg-slate-950/60 hover:bg-slate-950/80 border border-white/20 text-white text-[11px] font-bold rounded-lg pr-2.5 pl-6 py-1 outline-none focus:border-amber-300 transition cursor-pointer"
+              >
+                <option value="weekly" class="bg-slate-900 text-white">الأسبوع</option>
+                <option value="monthly" class="bg-slate-900 text-white">الشهر</option>
+                <option value="yearly" class="bg-slate-900 text-white">السنة</option>
+                <option value="all" class="bg-slate-900 text-white">الكل</option>
+              </select>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+                class="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/85"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Two Compact Square Metric Boxes: Visits & Learning Time -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <!-- Visits Mini Box -->
+            <button
+              type="button"
+              onclick="showPublicStatsDetail('visits')"
+              title="إجمالي الزيارات الفريدة خلال الفترة المختارة"
+              class="bg-slate-950/40 hover:bg-slate-950/60 border border-white/10 rounded-xl px-2 py-1.5 min-w-[58px] sm:min-w-[66px] flex flex-col items-center justify-center transition cursor-pointer"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-300"
+                aria-hidden="true"
+              >
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              <span
+                id="statPublicVisits"
+                class="text-xs sm:text-sm font-extrabold text-white tabular-nums mt-0.5 leading-tight"
+              >
+                --
+              </span>
+            </button>
+
+            <!-- Learning Time Mini Box -->
+            <button
+              type="button"
+              onclick="showPublicStatsDetail('time')"
+              title="إجمالي وقت التعلم الفعلي خلال الفترة المختارة (اضغط للتفاصيل)"
+              class="bg-slate-950/40 hover:bg-slate-950/60 border border-white/10 rounded-xl px-2 py-1.5 min-w-[58px] sm:min-w-[66px] flex flex-col items-center justify-center transition cursor-pointer"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-300"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span
+                id="statPublicTime"
+                class="text-xs sm:text-sm font-extrabold text-amber-300 tabular-nums mt-0.5 leading-tight"
+              >
+                --
+              </span>
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Main Hero Content & Personal Progress Card -->
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <!-- Brand & Overview -->
         <div class="space-y-3 flex-1 min-w-0 max-w-2xl text-right">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex flex-wrap items-center gap-2 bg-indigo-800/70 border border-indigo-600/50 text-indigo-100 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full">
-              <span>📊</span>
-              <span class="ltr-tag font-mono text-amber-300" dir="ltr">LDA</span>
-              <span class="opacity-50">•</span>
-              <span>الخطة الكاملة: 6 أسابيع • 30 يوم تعلم • 120 مصطلحاً</span>
-            </div>
-            <button
-              type="button"
-              id="themeToggleBtn"
-              onclick="toggleTheme()"
-              aria-label="تبديل الوضع الداكن والفاتح"
-              class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full transition cursor-pointer"
-            >
-              <span id="themeToggleIcon">🌙</span>
-              <span id="themeToggleLabel">الوضع الداكن</span>
-            </button>
-          </div>
-
           <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-snug">
             الفهرس الشامل لتعلم تحليل البيانات وذكاء الأعمال 🚀
           </h1>
@@ -284,6 +408,18 @@
               <span>⚡</span>
               <span id="latestLessonBtnText">انتقل لأحدث درس متاح (اليوم 4)</span>
               <span>⬅️</span>
+            </a>
+
+            <a
+              href="https://youtu.be/QvKaCO7NC-Y?si=2joWuEPbjfE3TNAS"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-500 text-white border border-rose-400/40 font-extrabold text-sm px-4 py-2.5 rounded-xl transition shadow-sm"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 shrink-0" aria-hidden="true">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+              <span>فيديو المقدمة</span>
             </a>
 
             <button
@@ -496,10 +632,6 @@
     /**
      * =========================================================================
      * 1. COMPLETE 6-WEEK CURRICULUM (30 LEARNING DAYS = 120 TERMS)
-     *    - AUTO-DISCOVERY ENABLED:
-     *      Just upload DayX.html, WeekX_Exam.html, WeekX_Lab.html, or Capstone.html
-     *      to the same GitHub repository folder and this index automatically detects
-     *      and unlocks them without editing index.html again!
      * =========================================================================
      */
     const CAPSTONE_META = {
@@ -945,11 +1077,6 @@
     /**
      * =========================================================================
      * 2. AUTOMATIC REPOSITORY FILE DISCOVERY (GITHUB PAGES / HTTP SERVER)
-     *    - Checks Day1.html..Day30.html, Week1_Exam.html..Week6_Exam.html,
-     *      Week1_Lab.html..Week6_Lab.html, and Capstone.html automatically.
-     *    - Uses lightweight HEAD requests with controlled concurrency.
-     *    - Safe fallback: if opened offline or via file:// or isolated preview,
-     *      keeps the baseline defaults without breaking.
      * =========================================================================
      */
     let autoSyncInProgress = false;
@@ -1008,7 +1135,6 @@
       setSyncStatusText('🔄', 'جاري فحص الدروس والاختبارات المرفوعة...');
 
       try {
-        // Build list of all target files in the repository
         const targets = [];
 
         LESSONS.forEach((lesson) => {
@@ -1032,7 +1158,6 @@
           8
         );
 
-        // Safety check: confirm at least one real file responded OK so isolated sandboxes don't lock baseline lessons
         const anyFileFound = checkResults.some((item) => item && item.exists === true);
         if (!anyFileFound) {
           setSyncStatusText('⚡', 'وضع المعاينة — التحديث التلقائي يعمل فور النشر');
@@ -1129,7 +1254,7 @@
      */
     let toastTimer = null;
 
-    function showToast(message, durationMs = 2600) {
+    function showToast(message, durationMs = 2800) {
       const toast = document.getElementById('appToast');
       const textEl = document.getElementById('appToastText');
       if (!toast || !textEl) return;
@@ -1148,6 +1273,8 @@
         toast.classList.add('app-toast-hidden');
       }, durationMs);
     }
+
+    window.showAppToast = showToast;
 
     function copyProgressForComments() {
       const availableLessons = LESSONS.filter((l) => l.status === 'available');
@@ -1639,7 +1766,6 @@
             })
             .join('');
 
-          // Weekly Day 6 (30-Q Exam) & Day 7 (Practical Lab) Milestones Bar
           const showMilestones =
             !currentQuery &&
             (currentFilter !== 'available' ||
@@ -1785,6 +1911,250 @@
       renderDirectory();
       renderCapstoneSection();
     });
+  </script>
+
+  <!-- ==================== FIREBASE COMPACT STATS & ACCURATE TIME TRACKER ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      collection,
+      getDocs,
+      increment
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDhPyJ0QDKICY5p-_UwPELarjA1JwGFmsY",
+      authDomain: "lda-35e65.firebaseapp.com",
+      projectId: "lda-35e65",
+      storageBucket: "lda-35e65.firebasestorage.app",
+      messagingSenderId: "142817736567",
+      appId: "1:142817736567:web:5becd4ca92109a29cc5372"
+    };
+
+    const STATS_COLLECTION = "daily_stats";
+    const VISIT_SESSION_KEY = "lda_session_visit_recorded_v1";
+    const CARRY_SECONDS_KEY = "lda_active_seconds_carry_v1";
+
+    let cachedDailyDocs = [];
+    let activeStatsFilter = "weekly";
+    let lastRenderedTotals = { visits: 0, minutes: 0 };
+
+    const PERIOD_LABELS = {
+      weekly: "آخر 7 أيام",
+      monthly: "آخر 30 يوماً",
+      yearly: "آخر 365 يوماً",
+      all: "منذ إطلاق المنصة"
+    };
+
+    function getTodayDateId() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCutoffDateId(daysBack) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - (daysBack - 1));
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatCompactTime(totalMinutes) {
+      const mins = Math.max(0, Math.floor(Number(totalMinutes) || 0));
+      if (mins < 60) {
+        return `${mins.toLocaleString("en-US")} د`;
+      }
+      const hours = mins / 60;
+      const formattedHours = hours >= 100 ? Math.round(hours).toLocaleString("en-US") : hours.toFixed(1);
+      return `${formattedHours} س`;
+    }
+
+    function upsertLocalTodayDelta(visitsDelta, minutesDelta) {
+      const todayId = getTodayDateId();
+      let todayDoc = cachedDailyDocs.find((item) => item.id === todayId);
+      if (!todayDoc) {
+        todayDoc = { id: todayId, visits: 0, learningMinutes: 0 };
+        cachedDailyDocs.push(todayDoc);
+      }
+      todayDoc.visits = (Number(todayDoc.visits) || 0) + visitsDelta;
+      todayDoc.learningMinutes = (Number(todayDoc.learningMinutes) || 0) + minutesDelta;
+      renderCompactStats();
+    }
+
+    function renderCompactStats() {
+      const daysMap = { weekly: 7, monthly: 30, yearly: 365, all: null };
+      const daysBack = daysMap[activeStatsFilter];
+      const cutoffId = daysBack ? getCutoffDateId(daysBack) : null;
+
+      let totalVisits = 0;
+      let totalMinutes = 0;
+
+      cachedDailyDocs.forEach((item) => {
+        if (!cutoffId || item.id >= cutoffId) {
+          totalVisits += Number(item.visits) || 0;
+          totalMinutes += Number(item.learningMinutes) || 0;
+        }
+      });
+
+      lastRenderedTotals = { visits: totalVisits, minutes: totalMinutes };
+
+      const visitsEl = document.getElementById("statPublicVisits");
+      const timeEl = document.getElementById("statPublicTime");
+
+      if (visitsEl) visitsEl.textContent = totalVisits.toLocaleString("en-US");
+      if (timeEl) timeEl.textContent = formatCompactTime(totalMinutes);
+    }
+
+    window.setPublicStatsFilter = function (filterName) {
+      if (!["weekly", "monthly", "yearly", "all"].includes(filterName)) return;
+      activeStatsFilter = filterName;
+      renderCompactStats();
+    };
+
+    window.showPublicStatsDetail = function (metric) {
+      const periodLabel = PERIOD_LABELS[activeStatsFilter] || PERIOD_LABELS.weekly;
+      const notify = window.showAppToast || (() => {});
+      if (metric === "visits") {
+        notify(`👥 إجمالي الزيارات (${periodLabel}): ${lastRenderedTotals.visits.toLocaleString("en-US")} زيارة فريدة`, 3000);
+      } else {
+        const hrs = Math.floor(lastRenderedTotals.minutes / 60);
+        const remMins = lastRenderedTotals.minutes % 60;
+        const timeDesc =
+          hrs > 0
+            ? `${hrs.toLocaleString("en-US")} ساعة و ${remMins} دقيقة (${lastRenderedTotals.minutes.toLocaleString("en-US")} دقيقة)`
+            : `${remMins} دقيقة تعلم فعلية`;
+        notify(`⏱️ وقت التعلم (${periodLabel}): ${timeDesc}`, 3400);
+      }
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const statusDot = document.getElementById("publicStatsStatusDot");
+
+      // 1) قراءة واحدة موفّرة للباقة المجانية (getDocs) عند فتح الفهرس
+      const loadStatsOnce = async () => {
+        try {
+          const snapshot = await getDocs(collection(db, STATS_COLLECTION));
+          cachedDailyDocs = snapshot.docs.map((docSnap) => ({
+            id: docSnap.id,
+            ...(docSnap.data() || {})
+          }));
+          if (statusDot) {
+            statusDot.classList.remove("bg-amber-400");
+            statusDot.classList.add("bg-emerald-400");
+          }
+          renderCompactStats();
+        } catch (err) {
+          console.warn("تعذر قراءة إحصائيات Firestore:", err);
+          renderCompactStats();
+        }
+      };
+
+      // 2) تسجيل زيارة واحدة فقط لكل جلسة متصفح (لا تتكرر بالتنقل أو التحديث)
+      const recordSessionVisit = async () => {
+        try {
+          if (sessionStorage.getItem(VISIT_SESSION_KEY)) return;
+          sessionStorage.setItem(VISIT_SESSION_KEY, "1");
+          await setDoc(
+            doc(db, STATS_COLLECTION, getTodayDateId()),
+            { visits: increment(1), learningMinutes: increment(0) },
+            { merge: true }
+          );
+          upsertLocalTodayDelta(1, 0);
+        } catch (err) {
+          sessionStorage.removeItem(VISIT_SESSION_KEY);
+          console.warn("تعذر تسجيل الزيارة:", err);
+        }
+      };
+
+      loadStatsOnce().then(() => {
+        recordSessionVisit();
+      });
+
+      // 3) حساب دقيق للوقت الفعلي بالساعة الحقيقية (Date.now) مع حفظ الثواني المتبقية بين الصفحات
+      let carrySeconds = 0;
+      try {
+        const savedCarry = parseFloat(sessionStorage.getItem(CARRY_SECONDS_KEY) || "0");
+        if (!Number.isNaN(savedCarry) && savedCarry >= 0 && savedCarry < 60) {
+          carrySeconds = savedCarry;
+        }
+      } catch (_) {}
+
+      let lastActiveTimestamp = document.visibilityState === "visible" ? Date.now() : null;
+      let isSyncingMinute = false;
+
+      const persistCarrySeconds = () => {
+        try {
+          sessionStorage.setItem(CARRY_SECONDS_KEY, carrySeconds.toFixed(2));
+        } catch (_) {}
+      };
+
+      const flushActiveTime = async () => {
+        if (lastActiveTimestamp === null) return;
+        const now = Date.now();
+        const elapsedSec = Math.max(0, (now - lastActiveTimestamp) / 1000);
+        lastActiveTimestamp = document.visibilityState === "visible" ? now : null;
+
+        // تجاهل القفزات غير المنطقية إذا نام الجهاز فجأة
+        if (elapsedSec > 120) return;
+
+        carrySeconds += elapsedSec;
+
+        if (carrySeconds >= 60 && !isSyncingMinute) {
+          isSyncingMinute = true;
+          carrySeconds -= 60;
+          persistCarrySeconds();
+          try {
+            await setDoc(
+              doc(db, STATS_COLLECTION, getTodayDateId()),
+              { visits: increment(0), learningMinutes: increment(1) },
+              { merge: true }
+            );
+            upsertLocalTodayDelta(0, 1);
+          } catch (err) {
+            // إرجاع الدقيقة في حال فشل الاتصال المؤقت
+            carrySeconds = Math.min(carrySeconds + 60, 119);
+            persistCarrySeconds();
+            console.warn("تعذر مزامنة دقيقة التعلم:", err);
+          } finally {
+            isSyncingMinute = false;
+          }
+        } else {
+          persistCarrySeconds();
+        }
+      };
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          lastActiveTimestamp = Date.now();
+        } else {
+          flushActiveTime();
+          lastActiveTimestamp = null;
+        }
+      });
+
+      window.addEventListener("pagehide", () => {
+        flushActiveTime();
+      });
+
+      // فحص دوري كل 5 ثوانٍ لحساب الوقت بدقة الساعة الحقيقية
+      setInterval(() => {
+        if (document.visibilityState === "visible") {
+          flushActiveTime();
+        }
+      }, 5000);
+    } catch (err) {
+      console.warn("تعذر تهيئة Firebase:", err);
+    }
   </script>
 </body>
 </html>
