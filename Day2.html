@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W85KN65L"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>الأسبوع 1 — اليوم 2: أنواع البيانات وهياكلها</title>
@@ -299,6 +305,8 @@
               <span>🏠</span>
               <span>الفهرس الرئيسي</span>
             </a>
+            <!-- Dynamic Header Video Pill (Locked when empty, auto-unlocks when link is added) -->
+            <span id="headerVideoPillSlot" class="inline-flex"></span>
             <button
               type="button"
               id="themeToggleBtn"
@@ -390,8 +398,11 @@
 
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-9">
-    <!-- ==================== TAB 1: 4 DAILY TERMS ==================== -->
+    <!-- ==================== TAB 1: 4 DAILY TERMS + VIDEO SLOT ==================== -->
     <section id="section-terms" class="tab-section animate-fade-in space-y-6">
+      <!-- Dynamic Lesson Video Slot (Locked by default; auto-unlocks when LESSON_VIDEO_URL is set) -->
+      <div id="lessonVideoSlot" class="no-auto-speak"></div>
+
       <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
@@ -628,6 +639,212 @@
   <script>
     /**
      * =========================================================================
+     * 🎥 إعداد فيديو الدرس (اليوم 2) — الفتح التلقائي من سطر واحد فقط!
+     * -------------------------------------------------------------------------
+     * • طالما الرابط فارغ '' ← تبقى خانة الفيديو "مغلقة / قريباً".
+     * • فور نزول الفيديو: الصق رابط يوتيوب بين علامتي التنصيص '' واحفظ الملف،
+     *   وستنفتح خانة الفيديو تلقائياً مع مشغّل مدمج وزر المشاهدة على يوتيوب!
+     * • مثال عند الإضافة:
+     *   const LESSON_VIDEO_URL = 'https://youtu.be/XXXXXXXXXXX';
+     * =========================================================================
+     */
+    const LESSON_VIDEO_URL = '';
+
+    let isVideoPlayerExpanded = false;
+
+    /**
+     * Extract a standard 11-character YouTube video ID from any YouTube URL format.
+     */
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      try {
+        const cleaned = String(url).trim();
+        const match = cleaned.match(
+          /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/
+        );
+        return match ? match[1] : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    /**
+     * Scroll smoothly to the Lesson Video Slot and expand the embedded player if unlocked.
+     */
+    function openLessonVideoFromHeader() {
+      const url = String(LESSON_VIDEO_URL || '').trim();
+      if (!url) {
+        showSpeechToast('🔒 فيديو شرح اليوم الثاني لم ينزل بعد — سيُفتح تلقائياً فور توفره!', 2600, 3000);
+        return;
+      }
+      if (appState.activeTab !== 'terms') {
+        switchTab('terms');
+      }
+      isVideoPlayerExpanded = true;
+      renderLessonVideoSlot();
+      const slot = document.getElementById('lessonVideoSlot');
+      if (slot) {
+        slot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function toggleVideoPlayer() {
+      isVideoPlayerExpanded = !isVideoPlayerExpanded;
+      renderLessonVideoSlot();
+    }
+
+    /**
+     * Render both the compact header video pill and the main Lesson Video Slot.
+     * Automatically switches from Locked -> Unlocked once LESSON_VIDEO_URL is non-empty.
+     */
+    function renderLessonVideoSlot() {
+      const url = String(LESSON_VIDEO_URL || '').trim();
+      const hasVideo = url.length > 0;
+      const ytId = extractYouTubeId(url);
+
+      // 1) Compact Header Utility Pill
+      const headerSlot = document.getElementById('headerVideoPillSlot');
+      if (headerSlot) {
+        if (hasVideo) {
+          headerSlot.innerHTML = `
+            <button
+              type="button"
+              onclick="openLessonVideoFromHeader()"
+              class="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 border border-rose-400/50 text-white text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-full transition shadow-sm cursor-pointer"
+            >
+              <span>▶️</span>
+              <span>فيديو الشرح</span>
+            </button>
+          `;
+        } else {
+          headerSlot.innerHTML = `
+            <button
+              type="button"
+              onclick="openLessonVideoFromHeader()"
+              title="خانة الفيديو مغلقة حالياً وتُفتح تلقائياً فور نزول المقطع"
+              class="inline-flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-white/15 border-dashed text-indigo-200/90 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full transition cursor-pointer"
+            >
+              <span>🔒</span>
+              <span>الفيديو قريباً</span>
+            </button>
+          `;
+        }
+      }
+
+      // 2) Main Video Card inside Lesson Tab
+      const slot = document.getElementById('lessonVideoSlot');
+      if (!slot) return;
+
+      if (!hasVideo) {
+        slot.innerHTML = `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-dashed border-slate-300 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-2xl shrink-0">
+                🔒
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-base sm:text-lg font-extrabold text-slate-800">فيديو شرح اليوم الثاني</h2>
+                  <span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                    <span>⏳</span>
+                    <span>مغلق حالياً — قريباً</span>
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+                  ستُفتح هذه الخانة تلقائياً فور نزول فيديو الشرح على القناة. يمكنك البدء بمذاكرة المصطلحات والاختبار التفاعلي بالأسفل الآن.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="openLessonVideoFromHeader()"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 border border-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer shrink-0"
+            >
+              <span>🔒</span>
+              <span>سيُفتح قريباً</span>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const embedHtml =
+        ytId && isVideoPlayerExpanded
+          ? `
+            <div class="mt-4 pt-4 border-t border-rose-200/70 animate-fade-in">
+              <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 shadow-md">
+                <iframe
+                  src="https://www.youtube.com/embed/${ytId}?rel=0"
+                  title="فيديو شرح اليوم الثاني — منصة LDA"
+                  class="w-full h-full"
+                  frameborder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen
+                ></iframe>
+              </div>
+            </div>
+          `
+          : '';
+
+      const togglePlayerBtn = ytId
+        ? `
+          <button
+            type="button"
+            onclick="toggleVideoPlayer()"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm transition shadow-sm cursor-pointer"
+          >
+            <span>${isVideoPlayerExpanded ? '🔼' : '▶️'}</span>
+            <span>${isVideoPlayerExpanded ? 'إخفاء المشغّل' : 'تشغيل الفيديو هنا'}</span>
+          </button>
+        `
+        : '';
+
+      slot.innerHTML = `
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-rose-200 border-t-4 border-t-rose-500 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-2xl shrink-0">
+                🎥
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-base sm:text-lg font-extrabold text-slate-900">فيديو شرح اليوم الثاني</h2>
+                  <span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    <span>🟢</span>
+                    <span>متاح الآن</span>
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                  شاهد شرح الدرس الكامل أولاً، ثم طبّق واختبر نفسك في المصطلحات والاختبار التفاعلي بالأسفل.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${togglePlayerBtn}
+              <a
+                href="${url}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl ${
+                  ytId
+                    ? 'bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200'
+                    : 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm'
+                } font-extrabold text-xs sm:text-sm transition"
+              >
+                <span>📺</span>
+                <span>فتح في YouTube</span>
+              </a>
+            </div>
+          </div>
+          ${embedHtml}
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
      * 1. DAY 2 CURRICULUM DATA: 4 FOUNDATIONAL TERMS
      * =========================================================================
      */
@@ -817,12 +1034,9 @@
     /**
      * =========================================================================
      * 4. 10 INDEPENDENT QUIZ QUESTIONS (60/40 RULE: 6 DAY 2 + 4 DAY 1 REVIEW)
-     *    - q.topic badge is strictly HIDDEN before answering, revealed ONLY AFTER
-     *    - Arabic numbering (NO arrows) in classification question (q6)
      * =========================================================================
      */
     const QUIZ_QUESTIONS = [
-      // 6 Questions for Day 2 (60%)
       {
         id: 'q1',
         type: 'mcq',
@@ -916,8 +1130,6 @@
         explanation:
           'وزن الشحنة رقم مقدار (Quantitative)، وشركة الشحن فئة وصفية (Qualitative)، والجدول المرتب بأعمدة وصفوف يمثل هيكلاً منظماً (Structured).',
       },
-
-      // 4 Cumulative Review Questions from Day 1 ONLY (40%)
       {
         id: 'q7',
         type: 'mcq',
@@ -1033,18 +1245,13 @@
     /**
      * =========================================================================
      * 6. FIXED NATURAL FEMALE ENGLISH AUDIO ENGINE (0.85x)
-     *    - Single fixed female voice at clear slower speed (0.85x), NO menu
-     *    - Supports Gemini TTS ("Kore") when runtime key is available + caching
-     *    - Instant synchronous iOS-safe natural female Web Speech playback when
-     *      no runtime TTS key is injected or if Gemini TTS fails/times out
-     *    - Guaranteed non-stuck toast & cleanup timers
      * =========================================================================
      */
     const GEMINI_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
     const FIXED_FEMALE_VOICE = 'Kore';
     const FIXED_PLAYBACK_RATE = 0.85;
     const TTS_FETCH_TIMEOUT_MS = 4500;
-    const apiKey = ''; // Automatically populated only if runtime injects a key
+    const apiKey = '';
 
     const ttsAudioCache = new Map();
     let geminiTtsUnavailable = false;
@@ -1061,7 +1268,6 @@
     let preferredFallbackFemaleVoice = null;
     let activeFallbackUtterance = null;
 
-    // Priority order for natural human-like female English voices across iOS, macOS, Android, Windows
     const PREFERRED_FEMALE_VOICE_PATTERNS = [
       /ava.*enhanced|ava.*premium|ava/i,
       /samantha.*enhanced|samantha.*premium|samantha/i,
@@ -1082,9 +1288,6 @@
     const ROBOTIC_OR_MALE_BLOCKLIST =
       /fred|albert|zarvox|trinoids|bells|boing|espeak|bahh|bad news|bubbles|cellos|deranged|good news|hysterical|junior|organ|ralph|whisper|wobble|superstar|jester|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|alex|daniel|aaron|arthur|david|mark|george|ryan|guy|christopher|eric|roger|steffan/i;
 
-    /**
-     * Synchronously unlock AudioContext inside user tap gesture (iOS Safari requirement).
-     */
     function unlockAudioContextSync() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
@@ -1106,9 +1309,6 @@
       }
     }
 
-    /**
-     * Prime iOS Web Speech synchronously inside the first tap gesture if an async fetch is attempted.
-     */
     function primeSpeechSynthesisSync() {
       if (speechPrimed || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
         return;
@@ -1122,9 +1322,6 @@
       } catch (_) {}
     }
 
-    /**
-     * Stop any active audio playback, abort in-flight requests, and clear timers.
-     */
     function stopAllAudio() {
       if (activeAbortController) {
         try {
@@ -1198,9 +1395,6 @@
       toastSafetyTimer = setTimeout(hideSpeechToastNow, Math.max(safetyMaxMs, autoHideMs || 0));
     }
 
-    /**
-     * Convert '&' to 'and' and clean stray symbols while preserving full English phrases.
-     */
     function prepareSpokenEnglish(rawText) {
       return String(rawText || '')
         .replace(/&/g, ' and ')
@@ -1245,7 +1439,6 @@
         return await audioCtx.decodeAudioData(slicedBuffer);
       }
 
-      // Raw signed 16-bit little-endian linear PCM (audio/L16 or audio/pcm)
       const rateMatch = normalizedMime.match(/rate=(\d+)/i);
       const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
       const usableByteLength = bytes.byteLength - (bytes.byteLength % 2);
@@ -1310,7 +1503,6 @@
         });
 
         if (!response.ok) {
-          // If auth fails (400/401/403), skip Gemini TTS on future clicks for instant 0ms playback
           if (response.status === 400 || response.status === 401 || response.status === 403) {
             geminiTtsUnavailable = true;
           }
@@ -1379,9 +1571,6 @@
       }
     }
 
-    /**
-     * Preload and rank natural female English Web Speech voices (en-US preferred).
-     */
     function preloadFallbackFemaleVoice() {
       if (!('speechSynthesis' in window)) return;
       try {
@@ -1419,10 +1608,6 @@
       }
     }
 
-    /**
-     * Play using natural female Web Speech voice at 1.0x speed.
-     * Safe for iOS Safari / WebView and desktop browsers.
-     */
     function playFallbackFemaleSpeech(spokenText, displayText, triggerEl, requestId) {
       if (requestId !== activeRequestId) return;
 
@@ -1492,11 +1677,6 @@
       }
     }
 
-    /**
-     * Unified click-to-pronounce entry point:
-     * - Fixed natural female voice at 1.0x speed.
-     * - Plays immediately and reliably without ever sticking on a loading message.
-     */
     async function speakEnglish(rawText, triggerEl = null) {
       const displayText = String(rawText || '').replace(/\s+/g, ' ').trim();
       const spokenText = prepareSpokenEnglish(displayText);
@@ -1510,7 +1690,6 @@
 
       const cacheKey = spokenText.toLowerCase();
 
-      // 1. Instant 0ms playback from AudioBuffer cache
       if (audioCtx && ttsAudioCache.has(cacheKey)) {
         const started = playDecodedAudioBuffer(
           audioCtx,
@@ -1522,15 +1701,12 @@
         if (started) return;
       }
 
-      // 2. If no runtime API key is available or Gemini TTS is unavailable/offline,
-      //    invoke natural female Web Speech SYNCHRONOUSLY inside the user tap gesture (100% iOS-safe!)
       const hasValidKey = typeof apiKey === 'string' && apiKey.trim().length > 0;
       if (!hasValidKey || geminiTtsUnavailable || !audioCtx || navigator.onLine === false) {
         playFallbackFemaleSpeech(spokenText, displayText, triggerEl, myRequestId);
         return;
       }
 
-      // 3. When a runtime API key IS present: prime Web Speech synchronously for fallback, then fetch Gemini TTS
       primeSpeechSynthesisSync();
       if (triggerEl) {
         activeSpeakingEl = triggerEl;
@@ -1573,15 +1749,6 @@
     /**
      * =========================================================================
      * 7. SMART FULL-PHRASE ENGLISH GROUPING & DOM WALKER (NO UNDERLINES)
-     *    - Groups contiguous English words into ONE clickable phrase:
-     *      "Structured Data", "Quantitative Data", "Qualitative Data",
-     *      "Unstructured & Semi-structured Data", "Semi-structured Data",
-     *      "Data Lifecycle", "Power BI", "Power Query", "Convert to Table", "Order ID".
-     *    - Splits cleanly on Arabic text, commas, vs., /, •, parentheses, colons.
-     *    - Skips Excel cell coordinates (C2:C50, B2:B100, D2:D100), alphanumeric codes,
-     *      and snake_case identifiers while keeping functions (AVERAGE, COUNTIF, SUMIFS)
-     *      and terms (JSON, XML, API, Excel, SQL, Python) clickable.
-     *    - Zero lookbehind regexes for 100% Safari / iOS compatibility.
      * =========================================================================
      */
     function findEnglishPhraseRanges(text) {
@@ -1591,7 +1758,6 @@
 
       while ((match = tokenRegex.exec(text)) !== null) {
         const raw = match[0];
-        // Pure English word (2+ letters, optional hyphenated letters, no digits/underscores, not standalone 'vs')
         if (/^[A-Za-z]{2,}(?:-[A-Za-z]+)*$/.test(raw) && raw.toLowerCase() !== 'vs') {
           validWords.push({
             start: match.index,
@@ -1603,7 +1769,6 @@
 
       if (validWords.length === 0) return [];
 
-      // Merge adjacent valid English words separated ONLY by spaces or ' & '
       const phrases = [];
       let current = { ...validWords[0] };
 
@@ -1689,7 +1854,6 @@
       });
     }
 
-    // Delegated click & keyboard listener for all .en-speakable elements across the page
     document.addEventListener('click', (event) => {
       const speakEl = event.target.closest('.en-speakable');
       if (!speakEl) return;
@@ -2055,7 +2219,6 @@
                 : ''
               : '';
 
-            // Extract English phrases from the option to offer a discreet sibling speaker button
             const optionEnglishPhrases = extractEnglishPhrases(opt);
             const speakBtnHtml =
               optionEnglishPhrases.length > 0
@@ -2103,7 +2266,6 @@
           `
           : '';
 
-        // Strictly show topic badge ONLY AFTER the user has answered
         const topicBadgeHtml = hasAnswered
           ? `
             <span class="ltr-tag font-mono text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg" dir="ltr">
@@ -2426,17 +2588,17 @@
     window.addEventListener('DOMContentLoaded', () => {
       updateThemeToggleUI();
       loadState();
+      renderLessonVideoSlot();
       renderTerms();
       renderExplorer();
       renderDiscussions();
       renderQuiz();
       renderErrorLog();
 
-      // Enhance static page regions (header description, tab intro, integration strip, footer)
       enhanceEnglishPhrases(document.getElementById('headerDescription'));
       enhanceEnglishPhrases(document.getElementById('integrationStrip'));
       enhanceEnglishPhrases(document.getElementById('pageFooter'));
-      enhanceEnglishPhrases(document.querySelector('#section-terms > div:first-child'));
+      enhanceEnglishPhrases(document.querySelector('#section-terms > div:nth-child(2)'));
       enhanceEnglishPhrases(document.querySelector('#section-errors > div:first-child'));
 
       switchTab(appState.activeTab || 'terms');
@@ -2451,6 +2613,118 @@
       } catch (_) {}
       updateThemeToggleUI();
     });
+  </script>
+
+  <!-- ==================== FIREBASE VISIT & ACCURATE ACTIVE TIME TRACKER ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDhPyJ0QDKICY5p-_UwPELarjA1JwGFmsY",
+      authDomain: "lda-35e65.firebaseapp.com",
+      projectId: "lda-35e65",
+      storageBucket: "lda-35e65.firebasestorage.app",
+      messagingSenderId: "142817736567",
+      appId: "1:142817736567:web:5becd4ca92109a29cc5372"
+    };
+
+    const STATS_COLLECTION = "daily_stats";
+    const VISIT_SESSION_KEY = "lda_session_visit_recorded_v1";
+    const CARRY_SECONDS_KEY = "lda_active_seconds_carry_v1";
+
+    function getTodayDateId() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      // 1) تسجيل زيارة واحدة للجلسة إذا دخل المتعلم مباشرة لصفحة الدرس
+      if (!sessionStorage.getItem(VISIT_SESSION_KEY)) {
+        sessionStorage.setItem(VISIT_SESSION_KEY, "1");
+        setDoc(
+          doc(db, STATS_COLLECTION, getTodayDateId()),
+          { visits: increment(1), learningMinutes: increment(0) },
+          { merge: true }
+        ).catch(() => {
+          sessionStorage.removeItem(VISIT_SESSION_KEY);
+        });
+      }
+
+      // 2) حساب دقيق للوقت الفعلي بالساعة الحقيقية (Date.now) مع حفظ الثواني المتبقية بين الصفحات
+      let carrySeconds = 0;
+      try {
+        const savedCarry = parseFloat(sessionStorage.getItem(CARRY_SECONDS_KEY) || "0");
+        if (!Number.isNaN(savedCarry) && savedCarry >= 0 && savedCarry < 60) {
+          carrySeconds = savedCarry;
+        }
+      } catch (_) {}
+
+      let lastActiveTimestamp = document.visibilityState === "visible" ? Date.now() : null;
+      let isSyncingMinute = false;
+
+      const persistCarrySeconds = () => {
+        try {
+          sessionStorage.setItem(CARRY_SECONDS_KEY, carrySeconds.toFixed(2));
+        } catch (_) {}
+      };
+
+      const flushActiveTime = async () => {
+        if (lastActiveTimestamp === null) return;
+        const now = Date.now();
+        const elapsedSec = Math.max(0, (now - lastActiveTimestamp) / 1000);
+        lastActiveTimestamp = document.visibilityState === "visible" ? now : null;
+
+        if (elapsedSec > 120) return;
+
+        carrySeconds += elapsedSec;
+
+        if (carrySeconds >= 60 && !isSyncingMinute) {
+          isSyncingMinute = true;
+          carrySeconds -= 60;
+          persistCarrySeconds();
+          try {
+            await setDoc(
+              doc(db, STATS_COLLECTION, getTodayDateId()),
+              { visits: increment(0), learningMinutes: increment(1) },
+              { merge: true }
+            );
+          } catch (_) {
+            carrySeconds = Math.min(carrySeconds + 60, 119);
+            persistCarrySeconds();
+          } finally {
+            isSyncingMinute = false;
+          }
+        } else {
+          persistCarrySeconds();
+        }
+      };
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          lastActiveTimestamp = Date.now();
+        } else {
+          flushActiveTime();
+          lastActiveTimestamp = null;
+        }
+      });
+
+      window.addEventListener("pagehide", () => {
+        flushActiveTime();
+      });
+
+      setInterval(() => {
+        if (document.visibilityState === "visible") {
+          flushActiveTime();
+        }
+      }, 5000);
+    } catch (_) {}
   </script>
 </body>
 </html>
